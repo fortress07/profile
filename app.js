@@ -1,1107 +1,622 @@
-const I18N = {
-  vi: {
-    "meta.title": "Fortress - Võ Phú Vinh | Security Researcher",
-    "meta.desc": "Võ Phú Vinh (Fortress) - sinh viên An toàn thông tin HCMUTE, security researcher với nhiều CVE được ghi nhận.",
+/* app.js - Điều hướng, dựng trang, điều khiển camera toà thành, console.
+   Dữ liệu: cve/index.js, ctf/index.js · Chữ giao diện: strings.js · Toà thành: fort.js
+   Trang từng CVE: writeup.js · Sơ đồ tấn công: scenes.js · Mô phỏng: labs.js
 
-    "nav.home": "Trang chủ",
-    "nav.writeup": "Writeup",
-    "nav.journey": "Hành trình",
-    "nav.contact": "Liên hệ",
-
-    "hero.desc": "Sinh viên ngành <strong>An toàn thông tin</strong> tại HCMUTE. Mình tìm và báo cáo có trách nhiệm các lỗ hổng trong dự án mã nguồn mở - đến nay đã có <strong>nhiều CVE được ghi nhận</strong>.",
-    "hero.btn1": "Xem bản tin CVE",
-    "hero.btn2": "Liên hệ",
-
-    "about.h2": "Về <span class=\"grad-text\">tôi</span>",
-    "about.sub": "Một chút về người đứng sau những báo cáo lỗ hổng.",
-    "about.p1": "Mình là <strong>Võ Phú Vinh</strong> <strong>(Fortress)</strong>. Hiện là sinh viên chuyên ngành <strong>An toàn thông tin</strong> tại <strong>Trường Đại học Công nghệ Kỹ thuật TP.HCM</strong> (tên cũ: Trường Đại học Sư phạm Kỹ thuật TP.HCM).",
-    "about.p2": "Hướng đi hiện tại mình đang theo đuổi là đọc source code của các dự án mã nguồn mở để tìm lỗ hổng, rồi <strong>báo cáo có trách nhiệm</strong> cho maintainer trước khi công bố.",
-    "fact1.k": "Học vấn",
-    "fact1.v": "Sinh viên năm 2 - An toàn thông tin, HCMUTE",
-    "fact4.k": "Điểm trung bình",
-    "fact4.v": "GPA 3.07 / 4.0",
-    "fact2.k": "Hướng nghiên cứu",
-    "fact2.v": "Vulnerability research &amp; responsible disclosure",
-    "fact3.k": "Email",
-    "stat0": "Finding được ghi nhận",
-    "stat1": "CVE được ghi nhận",
-    "stat2": "Dự án mã nguồn mở",
-    "stat3": "Lớp CWE khác nhau",
-    "stat4": "Bug bounty được thưởng",
-
-    "home.h2": "Bản tin <span class=\"grad-text\">lỗ hổng</span>",
-    "home.sub": "Toàn bộ finding mình đã báo cáo - CVE, advisory được publish nhưng không xin CVE, và bug bounty được ghi nhận. Mới nhất xếp trước, mỗi card gồm tóm tắt kỹ thuật, ảnh hưởng và đoạn code gốc gây ra lỗ hổng.",
-    "filter.aria": "Lọc theo loại finding",
-    "filter.all": "Tất cả",
-    "filter.cve": "CVE",
-    "filter.advisory": "Advisory (không CVE)",
-    "filter.bounty": "Bug bounty",
-    "kind.advisory": "Advisory · không CVE",
-    "status.state": "Trạng thái",
-    "status.updated": "Cập nhật gần đây",
-    "feed.all": "Xem tất cả writeup →",
-    "link.more": "Xem chi tiết →",
-    "link.back": "← Quay lại danh sách writeup",
-    "detail.arch": "Cơ chế dự án",
-    "detail.map": "Vị trí chính xác trong code",
-    "ar1.cap": "Bình thường tool đọc <code>package.json</code>, gọi npm bằng một tiến trình con để lấy cây phụ thuộc rồi xuất SBOM. Toàn bộ lỗ hổng nằm gọn ở đúng bước sinh tiến trình con đó.",
-    "ar2.cap": "Trên Windows, npm được phân giải thành <code>npm.cmd</code> - một batch file - nên tool buộc phải đi qua <code>cmd.exe</code>. Đây là đường đi mặc định của người dùng Windows, không phải trường hợp hiếm.",
-    "ar3.cap": "Nextcloud bắn sự kiện file qua webhook để MCP server cập nhật vector index trong Qdrant, phục vụ semantic search cho LLM client. Endpoint webhook là cửa duy nhất - và cửa đó không khoá.",
-    "ar4.cap": "MCP server đứng giữa client và NetBox, và chính nó giữ token NetBox. Vì vậy chạm được tới port 8000 đồng nghĩa với mượn được quyền của token đó, không cần credential nào của riêng mình.",
-    "ar5.cap": "Client gọi tool <code>prepare_ios_simulator</code>, server dịch tham số thành lệnh <code>xcrun simctl</code> chạy trên máy host. Điểm đáng chú ý: tham số của tool do mô hình sinh ra chứ không do người gõ.",
-    "ar6.cap": "pbf nhận schema rồi tự sinh mã reader/writer bằng <code>new Function()</code>. Đây là một code generator thật sự, nên mọi giá trị trong schema đều là mã nguồn tiềm năng chứ không chỉ là dữ liệu.",
-    "cm1.cap": "Thu hẹp dần: repo → <code>src/npmRunner.ts</code> → nhánh executor khi <code>npm_execpath</code> rỗng → đúng một dòng gọi <code>execSync</code>. Dòng xanh là bản vá 5.0.0 thay thế nó.",
-    "cm2.cap": "Vẫn file đó, nhưng lần này là nhánh chỉ chạy trên Windows: Node bọc nháy tham số rồi giao cho <code>cmd.exe</code> diễn giải lại. Dòng xanh là cách 6.0.0 bỏ hẳn shell khỏi luồng.",
-    "cm3.cap": "Dòng nét đứt là hàng rào lẽ ra phải có: chặn request khi secret rỗng. Vì nó không tồn tại, nhánh <code>else</code> chỉ ghi log rồi cho request đi tiếp.",
-    "cm4.cap": "Không có dòng nào gán <code>mcp.auth</code>, nên FastMCP không gắn middleware xác thực - stack chỉ còn CORS, và <code>mcp.run()</code> mở cổng cho tất cả.",
-    "cm5.cap": "Hai trong bốn call site nội suy <code>udid</code> thẳng vào chuỗi lệnh; dòng nét đứt là bước kiểm định dạng UDID mà mãi tới bản vá 1.86.5 mới có.",
-    "cm6.cap": "Vòng lặp kiểm định danh nằm ngay cạnh dòng nội suy tag - thiếu đúng một lời gọi <code>validateTag()</code>, và đó chính là thứ 5.1.2 bổ sung.",
-    "detail.diagram": "Đường đi của lỗ hổng",
-    "stats.h": "Thống kê finding",
-    "stats.sub": "Điểm CVSS của từng finding, đọc thẳng từ danh sách bên dưới - bấm một hàng để mở writeup.",
-    "stats.scale": "thang CVSS 0 → 10",
-    "dg1.cap": "<b>Hai nhánh, một lối thoát.</b> Khi <code>npm_execpath</code> có giá trị, tool gọi <code>execFileSync</code> và tham số đi qua dạng mảng - shell không tham gia. Chỉ khi biến này rỗng, nhánh fallback mới nối tất cả thành một chuỗi rồi giao cho shell, và mọi metacharacter trong <code>--workspace</code> được diễn giải như lệnh.",
-    "dg2.cap": "<b>Một chuỗi, hai bộ luật.</b> Node ghép mảng tham số theo quy ước <code>CommandLineToArgvW</code> rồi tin rằng dấu nháy đã bọc kín giá trị. <code>cmd.exe</code> lại xử lý <code>&amp; | &gt; ^</code> trước cả dấu nháy và không hiểu <code>\\\"</code> - nên đúng dòng lệnh đó bị tách thành hai lệnh.",
-    "dg3.cap": "<b>Hai khiếm khuyết chồng lên nhau.</b> Cổng kiểm tra chữ ký nằm trong <code>if secret:</code> nên ở cấu hình mặc định nó không chạy - request đi tiếp sau đúng một dòng warning. Ngay sau đó, danh tính người dùng lại đọc từ chính body của request, nên attacker tự chọn được mình là ai.",
-    "dg4.cap": "<b>Viên gạch không bao giờ được đặt.</b> Stack middleware chỉ có CORS; FastMCP chỉ gắn lớp xác thực khi <code>mcp.auth</code> có giá trị, mà giá trị đó không bao giờ được set. Ai chạm tới port đều mở được session hợp lệ và gọi cả bốn tool.",
-    "dg5.cap": "<b>Dấu nháy nằm trong tay attacker.</b> <code>udid</code> được nội suy vào giữa hai dấu nháy kép, nên chỉ cần đóng nháy sớm là phần phía sau trở thành lệnh riêng; đoạn <code>echo \"x</code> ở cuối mở lại nháy để câu lệnh không văng lỗi cú pháp.",
-    "dg6.cap": "<b>Hàng rào dựng sẵn, nhưng thiếu một cọc.</b> Mọi định danh lấy từ schema đều đi qua <code>validateIdentifier()</code> trước khi được nội suy vào mã sinh ra - riêng <code>field.tag</code> thì không, dù nó nằm trong chính chuỗi mã đó.",
-    "detail.code": "Đoạn code gây ra lỗ hổng",
-    "detail.process": "Quá trình phát hiện",
-    "c5.teaser": "Thư viện protobuf của Mapbox dựng mã bằng <code>new Function()</code>; mọi định danh trong schema đều được kiểm, riêng <code>field.tag</code> thì không - đủ để mang JavaScript tùy ý vào reader và writer.",
-    "c4.teaser": "Bản vá cho CVE-2026-55849 chặn được shell trên Linux nhưng để lại một nhánh <code>cmd.exe /c</code> chỉ có trên Windows - lệnh vẫn chèn được qua <code>--workspace</code>.",
-    "c1.teaser": "Chèn lệnh hệ điều hành qua option <code>--workspace</code> của một tool sinh SBOM chạy tự động trong pipeline CI/CD.",
-    "c2.teaser": "Webhook endpoint không xác thực theo mặc định, cộng thêm uid lấy thẳng từ payload - đủ để xoá sạch vector index của mọi user.",
-    "c3.teaser": "Endpoint MCP mở toang khi chạy <code>TRANSPORT=http</code>, đọc được toàn bộ dữ liệu hạ tầng NetBox mà không cần credential.",
-    "label.summary": "Tóm tắt",
-    "label.impact": "Ảnh hưởng",
-
-    "c5.summary": "<code>compile.js</code> của pbf dựng mã JavaScript dưới dạng chuỗi rồi chạy nó qua <code>new Function()</code>. Mọi định danh lấy từ schema - tên message, tên field, tên oneof, tên enum value - đều đi qua <code>validateIdentifier()</code> trước, riêng <code>field.tag</code> thì không. Giá trị tag được chèn thẳng vào mã sinh ra mà không qua bất kỳ bước kiểm nào, nên một schema có <code>field.tag</code> là chuỗi có thể mang JavaScript tùy ý vào cả reader lẫn writer được biên dịch.",
-    "c5.impact": "Bất kỳ ứng dụng nào gọi <code>compile()</code> / <code>compileRaw()</code> trên một schema protobuf đến từ nguồn do người dùng kiểm soát - ví dụ schema descriptor nhận qua JSON hoặc qua API - sẽ thực thi JavaScript của attacker ngay trong tiến trình của mình. Attacker chỉ cần gửi một schema trong đó tag của một field là chuỗi được dựng sẵn; ngay khi nạn nhân compile schema đó, code chạy với đúng quyền của tiến trình nạn nhân, mà message vẫn decode ra giá trị bình thường nên injection không lộ ra ở output. Phạm vi: luồng <code>.proto</code> được tài liệu hóa (<code>schema.parse</code>) không bị ảnh hưởng vì tag luôn được ép qua <code>Number()</code> - vector nằm ở API nhận schema dạng object.",
-    "c5.path1": "compile.js - v5.1.1 trở về trước",
-    "c5.note1": "<b>Vấn đề:</b> <span>Toàn bộ chuỗi trên cuối cùng được đưa vào <code>new Function()</code>. Tag về mặt khái niệm là số nguyên, nhưng schema chỉ là một object JavaScript thuần - không có gì bắt <code>tag</code> phải là number, nên nó trở thành một lối vào không ai canh.</span>",
-    "c5.note2": "<b>Cách sửa:</b> <span>Bản vá thêm <code>validateTag()</code> vào đúng vòng lặp đã có sẵn <code>validateIdentifier()</code>: tag phải là số nguyên trong khoảng <code>[1, 2^29 - 1]</code>, chuỗi số vẫn được chấp nhận để không phá luồng <code>.proto</code>, còn lại thì throw.</span>",
-    "c5.ver1": "Bị ảnh hưởng: ≤ 5.1.1 (kiểm chứng trên 5.1.0)",
-    "c5.ver2": "Đã sửa: 5.1.2",
-    "c5.ver3": "Không bị ảnh hưởng: luồng .proto qua schema.parse",
-    "c6.teaser": "Tham số <code>udid</code> đi thẳng vào chuỗi lệnh shell của tool <code>prepare_ios_simulator</code> - mọi MCP client kết nối tới đều chạy được lệnh tùy ý trên máy host.",
-    "c6.summary": "Tool <code>prepare_ios_simulator</code> nhận tham số <code>udid</code> từ MCP client rồi nội suy thẳng vào chuỗi lệnh shell qua <code>execAsync</code>, ở bốn call site khác nhau. Lớp bảo vệ duy nhất là cặp dấu nháy kép bao quanh giá trị - nhưng nháy kép nằm ngay trong chuỗi do attacker kiểm soát, nên chỉ cần đóng nháy sớm là thoát được ra ngoài câu lệnh dự kiến.",
-    "c6.impact": "Bất kỳ MCP client nào kết nối tới server đều thực thi được lệnh hệ điều hành tùy ý trên máy host, với quyền của tiến trình MCP server - đọc toàn bộ filesystem, lấy credential, và từ đó mở rộng sang các hệ thống khác. Đáng lo hơn ở bối cảnh MCP, vì tham số của tool call thường do một mô hình sinh ra: nội dung không đáng tin có thể đi thẳng vào <code>udid</code> mà không qua mắt người dùng.",
-    "c6.nocve": "<b>Vì sao không có CVE:</b> <span>Advisory đã publish công khai trên repo appium/appium-mcp và ghi nhận mình là người báo cáo, nhưng không có CVE ID nào được cấp. Quyền request CVE thuộc về phía maintainer, và họ đã không request - mình có mong muốn được cấp CVE và đã nói rõ điều đó với họ, nhưng tới giờ vẫn chưa biết lý do. Hệ quả là finding này không nằm trong GitHub Global Advisory Database và không hiện khi chạy <code>npm audit</code>. Mình vẫn liệt kê ở đây, gắn nhãn đúng bản chất: một finding được publish và được ghi nhận, không phải một CVE.</span>",
-    "c6.path1": "src/tools/ios/prepare-ios-simulator.ts - trước v1.86.5",
-    "c6.note1": "<b>Vấn đề:</b> <span><code>execAsync</code> là <code>exec()</code> của Node - luôn đi qua shell. Giá trị <code>udid</code> đến thẳng từ tham số của tool call, không hề được kiểm định dạng, trong khi một UDID hợp lệ chỉ gồm hex và dấu gạch ngang.</span>",
-    "c6.note2": "<b>Vì sao nháy kép không cứu được:</b> <span>Dấu nháy do template literal thêm vào bị chính payload đóng lại sớm. Phần <code>echo \"x</code> ở cuối chỉ để mở lại nháy cho vế sau, giúp câu lệnh vẫn hợp lệ và không văng lỗi cú pháp - lệnh chèn vào chạy trọn vẹn.</span>",
-    "c6.ver1": "Bị ảnh hưởng: ≥ 1.49.0, ≤ 1.86.4",
-    "c6.ver2": "Đã sửa: 1.86.5",
-    "c5.vector": "<b>CVSS 3.1</b>&nbsp; AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    "badge.rewarded": "Đã được thưởng $1,000",
-
-    "c4.summary": "Bản vá v5.0.0 của CVE-2026-55849 thay <code>execSync</code> bằng <code>execFileSync</code>, nhưng đồng thời thêm một nhánh riêng cho Windows. Khi npm được phân giải thành một batch file (<code>npm.cmd</code>), tool chạy <code>execFileSync('cmd.exe', ['/c', execPath, ...args])</code>. Node escape tham số theo quy ước <code>CommandLineToArgvW</code>, nhưng <code>cmd.exe</code> lại parse dòng lệnh bằng bộ luật riêng: nó xử lý các metacharacter <code>&amp;</code>, <code>|</code>, <code>&gt;</code>, <code>^</code> trước và không hiểu escape kiểu <code>&#92;&quot;</code>. Vì vậy giá trị <code>--workspace</code> do người dùng cung cấp vẫn thoát ra được khỏi câu lệnh dự kiến - lần này chỉ trên Windows.",
-    "c4.impact": "Thực thi lệnh tùy ý với quyền của user đang chạy CLI trên máy Windows - rút dữ liệu, sửa hoặc xóa file, và tùy cách triển khai có thể dẫn tới leo thang đặc quyền. Vì đây vẫn là tool sinh SBOM chạy tự động trong pipeline, các Windows CI runner là mục tiêu trực tiếp. Đáng chú ý: đây là bản vá của một CVE trước đó, nên những ai đã nâng cấp lên 5.0.0 để tránh CVE-2026-55849 vẫn còn nằm trong vùng ảnh hưởng.",
-    "c4.path1": "src/npmRunner.ts - v5.0.0",
-    "c4.note1": "<b>Vấn đề:</b> <span><code>execFileSync</code> không đi qua shell của Node - nhưng ở đây chính <code>cmd.exe</code> mới là shell. Toàn bộ <code>args</code> được ghép lại thành một command line rồi giao cho <code>cmd.exe /c</code> diễn giải lại theo luật của nó.</span>",
-    "c4.note2": "<b>Cách sửa:</b> <span>v6.0.0 bỏ hẳn nhánh <code>cmd.exe</code>. Chỉ chấp nhận đường dẫn tới npm CLI dạng <code>.js</code>, còn lại thì throw, và luôn gọi qua <code>node -- npm-cli.js</code> với <code>shell: false</code>. Không còn shell nào trong luồng thì không còn metacharacter nào để diễn giải.</span>",
-    "c4.ver1": "Bị ảnh hưởng: 5.0.0 (chỉ trên Windows)",
-    "c4.ver2": "Đã sửa: 6.0.0",
-    "c4.ver3": "Tạm thời: trỏ npm_execpath tới npm-cli.js",
-
-    "c1.summary": "Chèn lệnh hệ điều hành qua option <code>--workspace &lt;value&gt;</code>. Khi biến môi trường <code>npm_execpath</code> được set, tool gọi thẳng npm executable nên an toàn. Nhưng nếu <code>npm_execpath</code> rỗng hoặc không set, tool rơi vào nhánh fallback: spawn một subshell và nối thẳng chuỗi <code>'npm ' + args.join(' ')</code> mà không escape. Các ký tự đặc biệt của shell như <code>;</code>, <code>&amp;&amp;</code>, <code>|</code> được shell diễn giải, cho phép thoát khỏi câu lệnh dự kiến.",
-    "c1.impact": "Thực thi lệnh tùy ý với quyền của user đang chạy CLI - rút dữ liệu, sửa hoặc xóa file, và tùy cách triển khai có thể dẫn tới leo thang đặc quyền. Đặc biệt đáng lo trong môi trường CI/CD, vì đây là tool sinh SBOM thường chạy tự động trong pipeline.",
-    "c1.path1": "src/npmRunner.ts - trước v5.0.0",
-    "c1.note1": "<b>Vấn đề:</b> <span><code>args</code> chứa giá trị <code>--workspace</code> do người dùng cung cấp, nhưng lại được nối thành chuỗi rồi đưa qua shell. Giả định “ta kiểm soát hoàn toàn args” trong comment là sai.</span>",
-    "c1.note2": "<b>Cách sửa:</b> <span>Thay <code>execSync</code> (đi qua shell) bằng <code>execFileSync</code> - truyền tham số dưới dạng mảng nên shell không còn diễn giải metacharacter.</span>",
-    "c1.ver1": "Bị ảnh hưởng: ≥ 2.1.0, &lt; 5.0.0",
-    "c1.ver2": "Đã sửa: 5.0.0",
-    "c1.ver3": "Tạm thời: set npm_execpath",
-
-    "c2.summary": "Endpoint <code>POST /webhooks/nextcloud</code> không xác thực theo mặc định, do hai nguyên nhân chồng lên nhau. Thứ nhất, <code>webhook_secret</code> mặc định là <code>None</code> và không có startup validator nào bắt buộc nó, kể cả khi vector sync đang bật. Thứ hai, toàn bộ phần kiểm tra nằm trong nhánh <code>if secret:</code> - nên khi secret không được set, nhánh kiểm tra bị bỏ qua hoàn toàn, chỉ ghi một dòng warning rồi vẫn xử lý request bình thường.",
-    "c2.impact": "Attacker không cần credential, chỉ cần tiếp cận được port 8000 là có thể xóa hoặc ép re-index vector embedding của bất kỳ user nào trong Qdrant. Kết hợp với việc <code>user_id</code> được lấy thẳng từ payload do attacker gửi, có thể giả mạo uid rồi loop qua doc ID để phá sạch semantic search index của toàn bộ user - muốn khôi phục phải re-scan lại từ đầu.",
-    "c2.note1": "<b>Vấn đề:</b> <span>Không có secret thì rơi vào nhánh <code>else</code> - chỉ log cảnh báo rồi tiếp tục xử lý request. Fail-open thay vì fail-closed.</span>",
-    "c2.note2": "<b>Vấn đề:</b> <span>Danh tính người dùng lấy thẳng từ body request, không đối chiếu với session hay token nào - vi phạm trust boundary, cho phép spoof uid.</span>",
-    "c2.ver1": "Bị ảnh hưởng: ≤ 0.117.1",
-    "c2.ver2": "Đã sửa: 0.117.2",
-
-    "c3.summary": "Khi chạy với <code>TRANSPORT=http</code>, endpoint MCP không có bất kỳ lớp xác thực nào. Project chỉ gắn <code>CORSMiddleware</code> và không bao giờ set <code>mcp.auth</code>, trong khi FastMCP chỉ bật auth middleware nếu <code>mcp.auth</code> có giá trị. Kết quả là ai chạm được tới port đều mở được session hợp lệ và gọi được cả 4 tool NetBox. Nghiêm trọng hơn, README hướng dẫn chạy Docker với <code>HOST=0.0.0.0</code> và <code>-p 8000:8000</code> ở ba chỗ mà không hề nhắc tới xác thực.",
-    "c3.impact": "Đọc được toàn bộ dữ liệu NetBox mà không cần credential - devices, IP, VLAN, rack, circuit, VM, và cả changelog có chứa username. Mất hoàn toàn tính bí mật, không ảnh hưởng tới tính toàn vẹn hay tính sẵn sàng.",
-    "c3.note1": "<b>Vấn đề:</b> <span>Không có dòng nào gán <code>mcp.auth</code> trong toàn bộ codebase. <code>\"Authorization\"</code> chỉ xuất hiện trong danh sách CORS header được phép - CORS là chính sách trình duyệt, không phải xác thực.</span>",
-    "c3.ver1": "Bị ảnh hưởng: ≤ 1.2.0",
-    "c3.ver2": "Đã sửa: 1.2.1",
-
-    "link.cve": "Xem bản ghi trên cve.org ↗",
-    "link.ghsa": "Xem advisory GHSA ↗",
-    "link.patch": "Xem bản vá (PR #149) ↗",
-
-    "journey.h2": "Hành <span class=\"grad-text\">trình</span>",
-    "journey.sub": "Các cột mốc theo thứ tự gần nhất trước, tính theo ngày advisory được công khai hoặc ngày báo cáo được ghi nhận.",
-    "tlb.time": "Đã vá 09/07/2026 · Mapbox Bug Bounty · HIGH",
-    "tlb.p": "<code>compile.js</code> sinh mã qua <code>new Function()</code> nhưng bỏ sót <code>field.tag</code> ở khâu kiểm định danh - một schema do attacker cung cấp chạy được JavaScript tùy ý. Mapbox vá chỉ một ngày sau khi mình báo cáo, ở phiên bản 5.1.2.",
-    "tl0.time": "Công khai 07/07/2026 · CVE-2026-71538 · HIGH",
-    "tla.time": "Công khai 28/06/2026 · GHSA (không CVE) · HIGH",
-    "tla.p": "Tham số <code>udid</code> của tool <code>prepare_ios_simulator</code> đi thẳng vào chuỗi lệnh shell, cho phép mọi MCP client chạy lệnh tùy ý trên máy host. Đã được sửa ở phiên bản 1.86.5. Advisory được publish và ghi nhận, nhưng maintainer không request CVE nên finding này không có CVE ID.",
-    "tl1.time": "Công khai 18/06/2026 · CVE-2026-57207 · MODERATE",
-    "tl2.time": "Công khai 16/06/2026 · CVE-2026-55849 · HIGH",
-    "tl3.time": "Công khai 14/06/2026 · CVE-2026-55640 · CRITICAL",
-    "tl0.p": "Bản vá của CVE-2026-55849 để lại một nhánh <code>cmd.exe /c</code> chỉ có trên Windows - <code>--workspace</code> vẫn chèn được lệnh. Đã được sửa ở phiên bản 6.0.0.",
-    "tl1.p": "Endpoint MCP không xác thực khi chạy <code>TRANSPORT=http</code>, đọc được toàn bộ dữ liệu hạ tầng NetBox mà không cần credential. Đã được sửa ở phiên bản 1.2.1.",
-    "tl2.p": "Chèn lệnh qua option <code>--workspace</code> khi <code>npm_execpath</code> không được set, dẫn tới thực thi lệnh tùy ý ngay trong pipeline CI/CD sinh SBOM. Đã được sửa ở phiên bản 5.0.0.",
-    "tl3.p": "Webhook endpoint không xác thực theo mặc định, cộng với uid lấy thẳng từ payload - cho phép phá sạch vector search index của mọi user. Đã được sửa ở phiên bản 0.117.2.",
-    "tl4.time": "NĂM NHẤT · HCMUTE",
-    "tl4.h3": "Bắt đầu nghiên cứu",
-    "tl4.sub": "An toàn thông tin - HCMUTE",
-    "tl4.p": "Ngay từ năm nhất, mình bắt đầu học nền tảng An toàn thông tin và tập đọc source code của các dự án mã nguồn mở để tìm lỗ hổng.",
-
-    "contact.h2": "Cùng <span class=\"grad-text\">kết nối</span> nhé",
-    "contact.p": "Nếu bạn muốn trao đổi về bảo mật, hợp tác nghiên cứu, hay đơn giản là làm quen - gửi mình một email hoặc kết nối qua các kênh bên dưới.",
-
-    "wu.h2": "Nhật ký <span class=\"grad-text\">săn lỗ hổng</span>",
-    "wu.sub": "Đằng sau mỗi CVE là một quá trình đọc code, đặt giả thuyết và kiểm chứng. Đây là cách mình đi từ dòng code đáng ngờ đến advisory được công bố.",
-    "wu1.s1h": "Vì sao chọn mục tiêu này",
-    "wu1.s1p": "Tool sinh SBOM là thứ chạy tự động trong pipeline CI/CD của rất nhiều dự án, thường với quyền khá rộng. Một lỗi thực thi lệnh ở đây có sức lan tỏa lớn hơn nhiều so với một ứng dụng đơn lẻ, nên mình ưu tiên đọc nhóm công cụ build-time trước.",
-    "wu1.s2h": "Manh mối đầu tiên",
-    "wu1.s2p": "Mình grep toàn bộ codebase tìm các hàm sinh process: <code>exec</code>, <code>execSync</code>, <code>spawn</code>. Ngay tại <code>npmRunner.ts</code> có một comment tự trấn an rằng “an toàn vì ta kiểm soát hoàn toàn args”. Comment kiểu này thường là dấu hiệu của một giả định chưa từng được kiểm chứng lại sau khi code thay đổi.",
-    "wu1.s3h": "Truy ngược luồng dữ liệu",
-    "wu1.s3p": "Lần ngược từ chỗ gọi <code>execSync</code> lên tới CLI, mình thấy giá trị của option <code>--workspace</code> đi thẳng vào mảng <code>args</code> mà không qua bất kỳ bước lọc nào. Giả định trong comment sụp đổ: một phần của <code>args</code> đến từ người dùng.",
-    "wu1.s4h": "Điều kiện kích hoạt",
-    "wu1.s4p": "Nhánh nguy hiểm chỉ chạy khi <code>npm_execpath</code> rỗng hoặc không được set - tức khi tool được gọi trực tiếp chứ không qua npm script. Đây chính là lý do lỗi sống sót lâu: ở luồng chạy phổ biến nhất, code đi vào nhánh an toàn.",
-    "wu1.s5h": "Báo cáo &amp; kết quả",
-    "wu1.s5p": "Mình gửi báo cáo riêng cho maintainer kèm PoC tối thiểu và đề xuất thay <code>execSync</code> bằng <code>execFileSync</code>. Bản vá ra mắt ở v5.0.0, CVE được cấp với điểm CVSS 4.0 là 8.5 (High).",
-    "wu2.s1h": "Bối cảnh",
-    "wu2.s1p": "MCP server là lớp phần mềm còn rất mới, mọc lên nhanh và phần lớn được viết với giả định “chỉ chạy trên máy cá nhân”. Giả định đó thường không còn đúng khi người dùng đem nó lên container và mở port ra ngoài.",
-    "wu2.s2h": "Điểm bất thường",
-    "wu2.s2p": "Mình rà các route nhận request từ bên ngoài và dừng lại ở webhook receiver. Toàn bộ đoạn kiểm tra chữ ký nằm gọn trong một khối <code>if secret:</code> - nghĩa là nếu secret không tồn tại, phần kiểm tra đơn giản là không chạy.",
-    "wu2.s3h": "Xác nhận giá trị mặc định",
-    "wu2.s3p": "Mình kiểm tra lớp settings: <code>webhook_secret</code> mặc định là <code>None</code>, và không có startup validator nào bắt buộc nó ngay cả khi tính năng vector sync đang bật. Vậy là cấu hình mặc định của dự án cũng chính là cấu hình không xác thực.",
-    "wu2.s4h": "Nâng mức nghiêm trọng",
-    "wu2.s4p": "Đọc tiếp phần parser, mình phát hiện <code>user_id</code> được lấy thẳng từ payload của request. Không chỉ vào được endpoint, attacker còn tự chọn được mình là ai - đủ để duyệt qua doc ID và xóa sạch vector index của mọi user.",
-    "wu2.s5h": "Báo cáo &amp; kết quả",
-    "wu2.s5p": "Mình báo cáo qua GitHub Security Advisory. Maintainer phản hồi nhanh, chuyển logic sang fail-closed và bắt buộc secret khi bật webhook. Đã sửa ở 0.117.2, điểm CVSS 3.1 là 9.1 (Critical).",
-    "wu3.s1h": "Mở rộng từ bài học trước",
-    "wu3.s1p": "Sau CVE-2026-55640, mình đặt giả thuyết rằng thiếu xác thực là vấn đề mang tính hệ thống của cả lớp MCP server, chứ không riêng một dự án. Mình lấy danh sách các MCP server phổ biến và rà lần lượt phần khởi tạo transport.",
-    "wu3.s2h": "Cái bẫy mang tên CORS",
-    "wu3.s2p": "Ở netbox-mcp-server, thoạt nhìn có vẻ ổn vì <code>\"Authorization\"</code> xuất hiện trong code. Nhưng nó chỉ nằm trong danh sách header được CORS cho phép. CORS là chính sách của trình duyệt, không hề chặn được một request gửi bằng curl.",
-    "wu3.s3h": "Kiểm chứng bằng cách tìm thứ không tồn tại",
-    "wu3.s3p": "FastMCP chỉ bật auth middleware khi <code>mcp.auth</code> có giá trị. Mình grep toàn bộ codebase và không tìm thấy một dòng nào gán thuộc tính đó. Đôi khi bằng chứng thuyết phục nhất của một lỗ hổng là sự vắng mặt hoàn toàn của đoạn code lẽ ra phải có.",
-    "wu3.s4h": "Tài liệu cũng là một phần của lỗ hổng",
-    "wu3.s4p": "README hướng dẫn chạy Docker với <code>HOST=0.0.0.0</code> và publish port ở ba chỗ khác nhau, không lần nào nhắc tới xác thực. Người dùng làm đúng theo tài liệu sẽ tự phơi dữ liệu hạ tầng của mình ra mạng - nên mình đưa thêm CWE-1059 vào báo cáo.",
-    "wu3.s5h": "Báo cáo &amp; kết quả",
-    "wu3.s5p": "NetBox Labs tiếp nhận và phát hành 1.2.1 kèm cập nhật tài liệu. CVE được cấp với điểm 5.9 (Moderate) - thấp hơn hai CVE trước vì chỉ ảnh hưởng tới tính bí mật.",
-    "wu4.s1h": "Đọc lại chính bản vá của mình",
-    "wu4.s1p": "Sau khi v5.0.0 ra mắt để vá CVE-2026-55849, mình không đóng hồ sơ mà đọc lại bản vá. Một thay đổi ở tầng sinh process là đúng chỗ dễ sinh ra lỗi mới nhất: người sửa đang bận nghĩ về lỗi cũ, không nghĩ về những đường đi khác.",
-    "wu4.s2h": "Bản vá không chỉ là một dòng",
-    "wu4.s2p": "v5.0.0 không đơn thuần đổi <code>execSync</code> thành <code>execFileSync</code>. Nó còn thêm một nhánh chỉ chạy trên Windows dành cho file <code>.cmd</code>/<code>.bat</code>, và nhánh đó gọi thẳng tên một shell: <code>cmd.exe</code>. Bất kỳ đoạn code nào tự tay gọi shell đều đáng xem lại lần hai.",
-    "wu4.s3h": "Node và cmd.exe không nói cùng một ngôn ngữ",
-    "wu4.s3p": "Node ghép mảng tham số thành command line theo quy ước <code>CommandLineToArgvW</code> - bọc dấu nháy kép, escape dấu nháy bằng dấu gạch chéo ngược. Nhưng <code>cmd.exe</code> không dùng bộ luật đó: nó xử lý <code>&amp;</code>, <code>|</code>, <code>&gt;</code>, <code>^</code> trước, và không hiểu <code>&#92;&quot;</code>. Đây đúng là lớp lỗi mà chính Node.js đã phải vá ở CVE-2024-27980.",
-    "wu4.s4h": "Nhánh nguy hiểm lại là nhánh mặc định",
-    "wu4.s4p": "Điểm khiến mức nghiêm trọng không giảm so với CVE cũ: trên Windows, việc dò npm hệ thống chạy <code>where npm</code>, và lệnh này gần như luôn trả về <code>npm.cmd</code>. Nghĩa là nhánh <code>cmd.exe</code> không phải trường hợp hiếm - nó là đường đi bình thường của mọi người dùng Windows.",
-    "wu4.s5h": "Báo cáo &amp; kết quả",
-    "wu4.s5p": "Mình báo cáo lại cho maintainer kèm PoC chạy trên Windows. Lần này họ bỏ hẳn nhánh <code>cmd.exe</code> thay vì chỉ escape thêm: v6.0.0 luôn phân giải về npm CLI dạng <code>.js</code> rồi gọi qua <code>node</code> với <code>shell: false</code>. CVE được cấp với điểm CVSS 4.0 là 8.5 (High) - bằng đúng CVE trước đó.",
-
-    "wu5.s1h": "Đổi lớp lỗi, giữ nguyên cách nghĩ",
-    "wu5.s1p": "Sau mấy CVE về command injection, mình chuyển sang một lớp lỗi họ hàng: code injection. Cách chọn mục tiêu vẫn thế - tìm nơi chương trình tự sinh ra mã rồi chạy chính nó bằng <code>new Function()</code> hay <code>eval</code>. pbf là thư viện protobuf nằm dưới Mapbox GL JS và rất nhiều pipeline vector tile, và <code>compile.js</code> của nó đúng là một code generator.",
-    "wu5.s2h": "Đã có hàng rào nghĩa là mối nguy đã được thừa nhận",
-    "wu5.s2p": "Một phiên bản trước đó đã thêm <code>validateIdentifier()</code> để chặn injection qua tên field. Với mình, một hàng rào có sẵn là tin tốt chứ không phải dấu hiệu nên bỏ qua: nó xác nhận mô hình nguy cơ đã được chính tác giả thừa nhận, và việc còn lại chỉ là kiểm kê xem hàng rào có phủ hết mọi lối vào hay chưa.",
-    "wu5.s3h": "Đối chiếu hai danh sách",
-    "wu5.s3p": "Mình liệt kê mọi giá trị lấy từ schema được nội suy vào chuỗi mã sinh ra, rồi đặt cạnh danh sách những giá trị thực sự đi qua <code>validateIdentifier()</code>. Tên message, tên field, tên oneof, tên enum value đều có mặt ở cả hai. <code>field.tag</code> chỉ có ở danh sách đầu - và nó xuất hiện ở cả nhánh đọc lẫn nhánh ghi.",
-    "wu5.s4h": "Vì sao lỗ hổng sống sót: kiểu dữ liệu nói dối",
-    "wu5.s4p": "Tag về mặt khái niệm là số nguyên, nên không ai nghĩ nó cần lọc. Nhưng đây là JavaScript và schema chỉ là object thuần - không có gì bắt buộc <code>tag</code> phải là number. Thêm nữa, parser <code>.proto</code> luôn ép tag qua <code>Number()</code>, nên đúng luồng được tài liệu hóa thì lỗi không bao giờ lộ ra. Vector chỉ mở khi ứng dụng nhận schema dạng object từ bên ngoài.",
-    "wu5.s5h": "Báo cáo &amp; kết quả",
-    "wu5.s5p": "Mình gửi báo cáo riêng qua chương trình bug bounty của Mapbox trên HackerOne. Họ xử lý rất nhanh: chỉ một ngày sau, v5.1.2 lên kệ với <code>validateTag()</code> thêm vào đúng vòng lặp đã có <code>validateIdentifier()</code>, kèm release note ghi rõ đây là bản vá cho một lỗ hổng của compiler. Báo cáo được ghi nhận hợp lệ và được thưởng $1,000. Vì báo cáo gốc vẫn ở chế độ riêng tư, ở đây mình chỉ mô tả lớp lỗi, cách tiếp cận cùng bản vá công khai, không đăng PoC và không nêu chi tiết nội bộ của report.",
-    "wu6.s1h": "Đổi câu hỏi khi soi MCP server",
-    "wu6.s1p": "Hai finding MCP trước của mình đều xoay quanh câu hỏi “ai gọi được tool”. Lần này mình đổi sang “tham số của tool đi tới đâu”. MCP đưa tham số do mô hình sinh ra vào thẳng hàm xử lý, nên mọi sink thực thi lệnh trong một MCP server đều đáng đọc kỹ.",
-    "wu6.s2h": "Tìm sink trước, nguồn sau",
-    "wu6.s2p": "Mình grep các hàm sinh process trong repo và dừng ở <code>prepare-ios-simulator.ts</code>: bốn lời gọi <code>execAsync</code> đều dựng bằng template literal. Template literal đi kèm <code>exec</code> gần như luôn là dấu hiệu của chuỗi lệnh được ghép tay.",
-    "wu6.s3h": "Truy ngược tham số udid",
-    "wu6.s3p": "Lần ngược lên schema của tool, <code>udid</code> là một string tự do: không regex, không whitelist ký tự. Trong khi UDID thật của simulator chỉ là UUID hex - việc kiểm định dạng lẽ ra rất rẻ mà lại không hề có.",
-    "wu6.s4h": "Phá lớp nháy kép",
-    "wu6.s4p": "Giá trị được bọc trong nháy kép nên payload phải tự đóng nháy rồi mở lại để câu lệnh còn hợp lệ. Mình dựng payload đóng - chèn - mở và xác nhận bằng một lệnh vô hại ghi file ra <code>/tmp</code>, đủ chứng minh mà không đụng gì tới hệ thống.",
-    "wu6.s5h": "Báo cáo &amp; kết quả",
-    "wu6.s5p": "Mình báo cáo riêng qua GitHub Security Advisory kèm PoC, đề xuất chuyển sang <code>execFile</code> với mảng tham số và validate định dạng UDID. Bản vá ra ở 1.86.5, advisory được publish và ghi nhận mình là người báo cáo. Mình có đề nghị cấp CVE và đã trao đổi điều đó với maintainer, nhưng họ không gửi request - và đó vẫn là phần mình chưa hiểu của câu chuyện này.",
-
-    "av.cap1": "Nơi mọi thứ diễn ra - đọc source lúc nửa đêm",
-    "av.cap2": "Sài Gòn - Dinh Độc Lập",
-    "av.cap3": "Một khoảng lặng giữa ngày dài",
-    "av.cap4": "Cà phê sách - một buổi chiều rảnh rang",
-
-    "btn.viewCode": "Xem đoạn code lỗi",
-    "btn.hideCode": "Ẩn đoạn code lỗi",
-    "btn.copy": "Copy",
-    "btn.copied": "Đã copy",
-    "btn.copyFail": "Lỗi",
-    "aria.menuOpen": "Mở menu",
-    "aria.menuClose": "Đóng menu",
-    "aria.top": "Lên đầu trang",
-    "aria.lang": "Switch to English",
-    "roles": ["Security Researcher","Sinh viên An toàn thông tin @ HCMUTE","Vulnerability Researcher","Responsible Disclosure"],
-
-    "term.hint": "Gõ lệnh, hoặc bấm nhanh:",
-    "term.welcome": "Terminal tương tác - gõ <b>help</b> để xem danh sách lệnh.",
-    "term.notfound": "không tìm thấy lệnh. Gõ 'help' để xem danh sách.",
-    "term.help": "Các lệnh khả dụng:",
-    "term.helpList": [
-      ["help", "hiện danh sách lệnh này"],
-      ["whoami", "thông tin nhanh về mình"],
-      ["findings", "liệt kê toàn bộ finding (alias: cve, ls)"],
-      ["writeup", "mở nhật ký săn lỗ hổng"],
-      ["contact", "email và các kênh liên lạc"],
-      ["banner", "vẽ lại banner đầu trang"],
-      ["clear", "xoá màn hình"]
-    ],
-    "term.whoami": [
-      ["handle", "fortress"],
-      ["tên", "Võ Phú Vinh"],
-      ["ngành", "An toàn thông tin - HCMUTE"],
-      ["năm", "sinh viên năm 2"],
-      ["gpa", "3.07 / 4.0"],
-      ["hướng đi", "vulnerability research, responsible disclosure"],
-      ["nơi ở", "TP. Hồ Chí Minh, Việt Nam"]
-    ],
-    "term.cveHead": "Finding đã được ghi nhận:",
-    "term.cveTail": "Xem chi tiết ở bản tin trang chủ.",
-    "term.contact": "Kênh liên lạc:",
-    "term.goWriteup": "Đang mở nhật ký săn lỗ hổng..."
-  },
-
-  en: {
-    "meta.title": "Fortress - Võ Phú Vinh | Security Researcher",
-    "meta.desc": "Võ Phú Vinh (Fortress) - Information Security student at HCMUTE, security researcher with multiple assigned CVEs.",
-
-    "nav.home": "Home",
-    "nav.writeup": "Writeups",
-    "nav.journey": "Journey",
-    "nav.contact": "Contact",
-
-    "hero.desc": "<strong>Information Security</strong> student at HCMUTE. I hunt for vulnerabilities in open-source projects and disclose them responsibly - <strong>multiple CVEs assigned</strong> so far.",
-    "hero.btn1": "View the CVE feed",
-    "hero.btn2": "Get in touch",
-
-    "about.h2": "About <span class=\"grad-text\">me</span>",
-    "about.sub": "A little about the person behind the advisories.",
-    "about.p1": "I'm <strong>Võ Phú Vinh (Fortress)</strong>. I'm a <strong>student</strong> majoring in <strong>Information Security</strong> at <strong>Ho Chi Minh City University of Technology and Engineering</strong> (formerly Ho Chi Minh City University of Technology and Education).",
-    "about.p2": "The path I'm currently pursuing is reading the source code of open-source projects to find vulnerabilities, then <strong>disclosing them responsibly</strong> to the maintainers before going public.",
-    "fact1.k": "Education",
-    "fact1.v": "Second-year student - Information Security, HCMUTE",
-    "fact4.k": "Grade average",
-    "fact4.v": "GPA 3.07 / 4.0",
-    "fact2.k": "Focus area",
-    "fact2.v": "Vulnerability research &amp; responsible disclosure",
-    "fact3.k": "Email",
-    "stat0": "Findings credited",
-    "stat1": "CVEs assigned",
-    "stat2": "Open-source projects",
-    "stat3": "Distinct CWE classes",
-    "stat4": "Paid bug bounty",
-
-    "home.h2": "Vulnerability <span class=\"grad-text\">feed</span>",
-    "home.sub": "Every finding I've reported - CVEs, advisories published without a CVE request, and credited bug bounty reports. Newest first; each card covers the technical summary, the impact, and the original code behind the flaw.",
-    "filter.aria": "Filter by finding type",
-    "filter.all": "All",
-    "filter.cve": "CVE",
-    "filter.advisory": "Advisory (no CVE)",
-    "filter.bounty": "Bug bounty",
-    "kind.advisory": "Advisory · no CVE",
-    "status.state": "Status",
-    "status.updated": "Last updated",
-    "feed.all": "See all writeups →",
-    "link.more": "Read the full writeup →",
-    "link.back": "← Back to all writeups",
-    "detail.arch": "How the project works",
-    "detail.map": "Exactly where it lives",
-    "ar1.cap": "Normally the tool reads <code>package.json</code>, shells out to npm in a child process for the dependency tree and writes an SBOM. The whole flaw sits in that one spawn step.",
-    "ar2.cap": "On Windows npm resolves to <code>npm.cmd</code> - a batch file - so the tool has to go through <code>cmd.exe</code>. That is the default path for Windows users, not a rare corner case.",
-    "ar3.cap": "Nextcloud pushes file events over a webhook so the MCP server can keep the Qdrant vector index in sync for the LLM client's semantic search. The webhook endpoint is the only door - and it is unlocked.",
-    "ar4.cap": "The MCP server sits between the client and NetBox, and it is the one holding the NetBox token. Reaching port 8000 therefore means borrowing that token without holding any credential of your own.",
-    "ar5.cap": "The client calls the <code>prepare_ios_simulator</code> tool and the server turns its arguments into an <code>xcrun simctl</code> command on the host. Note who writes those arguments: a model, not a person typing.",
-    "ar6.cap": "pbf takes a schema and generates its reader/writer code with <code>new Function()</code>. It is a genuine code generator, so every value in the schema is potential source code, not just data.",
-    "cm1.cap": "Zooming in: repo → <code>src/npmRunner.ts</code> → the executor branch taken when <code>npm_execpath</code> is empty → one single <code>execSync</code> line. The green line is the 5.0.0 patch that replaced it.",
-    "cm2.cap": "Same file, but this time the Windows-only branch: Node quotes the arguments and then hands them to <code>cmd.exe</code> to parse again. The green line is how 6.0.0 removed the shell entirely.",
-    "cm3.cap": "The dashed line is the guard that should have been there: refuse the request when the secret is unset. Because it does not exist, the <code>else</code> branch just logs and lets the request through.",
-    "cm4.cap": "No line ever assigns <code>mcp.auth</code>, so FastMCP attaches no auth middleware - CORS is the whole stack, and <code>mcp.run()</code> opens the port to everyone.",
-    "cm5.cap": "Two of the four call sites interpolate <code>udid</code> straight into the command string; the dashed line is the UDID format check that only arrived with the 1.86.5 patch.",
-    "cm6.cap": "The identifier-validation loop sits right next to the line that interpolates the tag - one missing <code>validateTag()</code> call, which is exactly what 5.1.2 added.",
-    "detail.diagram": "How the attack flows",
-    "stats.h": "Findings at a glance",
-    "stats.sub": "The CVSS score of every finding, read straight from the list below - tap a row to open its writeup.",
-    "stats.scale": "CVSS scale 0 → 10",
-    "dg1.cap": "<b>Two branches, one way out.</b> With <code>npm_execpath</code> set, the tool calls <code>execFileSync</code> and the arguments travel as an array - no shell involved. Only when the variable is empty does the fallback concatenate everything into one string and hand it to a shell, where every metacharacter in <code>--workspace</code> is read as a command.",
-    "dg2.cap": "<b>One string, two rulebooks.</b> Node joins the argument array using <code>CommandLineToArgvW</code> quoting and trusts that the quotes wrap the value. <code>cmd.exe</code> instead handles <code>&amp; | &gt; ^</code> before quotes and does not understand <code>\\\"</code> - so that exact command line splits into two commands.",
-    "dg3.cap": "<b>Two defects stacked on top of each other.</b> The signature check sits inside <code>if secret:</code>, so in the default configuration it never runs - the request continues after a single warning line. Right after that, the user identity is read from the request body itself, so the attacker picks who they are.",
-    "dg4.cap": "<b>The brick that was never laid.</b> The middleware stack holds only CORS; FastMCP attaches its auth layer only when <code>mcp.auth</code> has a value, and that value is never set. Anyone who can reach the port opens a valid session and calls all four tools.",
-    "dg5.cap": "<b>The quotes belong to the attacker.</b> <code>udid</code> is interpolated between two double quotes, so closing the quote early turns everything after it into its own command; the trailing <code>echo \"x</code> re-opens the quote so the line never raises a syntax error.",
-    "dg6.cap": "<b>The fence was built, one post short.</b> Every identifier taken from the schema goes through <code>validateIdentifier()</code> before it is interpolated into the generated source - every one except <code>field.tag</code>, which lands in that same string.",
-    "detail.code": "The code behind the flaw",
-    "detail.process": "How I found it",
-    "c5.teaser": "Mapbox's protobuf library builds its codec with <code>new Function()</code>; every schema identifier is validated except <code>field.tag</code> - enough to smuggle arbitrary JavaScript into the generated reader and writer.",
-    "c4.teaser": "The patch for CVE-2026-55849 kept the shell out on Linux but left a Windows-only <code>cmd.exe /c</code> branch behind - <code>--workspace</code> still injects commands.",
-    "c1.teaser": "OS command injection through the <code>--workspace</code> option of an SBOM generator that runs automatically inside CI/CD pipelines.",
-    "c2.teaser": "A webhook endpoint left unauthenticated by default, plus a uid read straight from the payload - enough to wipe every user's vector index.",
-    "c3.teaser": "An MCP endpoint wide open under <code>TRANSPORT=http</code>, exposing all NetBox infrastructure data without any credentials.",
-    "label.summary": "Summary",
-    "label.impact": "Impact",
-
-    "c5.summary": "pbf's <code>compile.js</code> builds JavaScript source as a string and then runs it through <code>new Function()</code>. Every identifier taken from the schema - message name, field name, oneof name, enum value name - is passed through <code>validateIdentifier()</code> first, except <code>field.tag</code>. The tag value is inserted straight into the generated code with no checks at all, so a schema whose <code>field.tag</code> is a string can carry arbitrary JavaScript into both the compiled reader and the compiled writer.",
-    "c5.impact": "Any application that calls <code>compile()</code> / <code>compileRaw()</code> on a protobuf schema coming from user-controlled input - a schema descriptor received as JSON or over an API, for instance - will execute attacker-supplied JavaScript inside its own process. The attacker only has to submit a schema where one field's tag is a crafted string; as soon as the victim compiles that schema, the code runs with the privileges of the victim process, while the message still decodes to a normal-looking value so the injection never shows up in the output. Scope: the documented <code>.proto</code> path (<code>schema.parse</code>) is not affected, since tags are always <code>Number()</code>-coerced there - the vector is the schema-object API only.",
-    "c5.path1": "compile.js - v5.1.1 and earlier",
-    "c5.note1": "<b>The flaw:</b> <span>That whole string eventually goes into <code>new Function()</code>. A tag is conceptually an integer, but the schema is just a plain JavaScript object - nothing forces <code>tag</code> to actually be a number, which turns it into an entrance nobody was watching.</span>",
-    "c5.note2": "<b>The fix:</b> <span>The patch adds <code>validateTag()</code> to the very loop that already ran <code>validateIdentifier()</code>: a tag must be an integer within <code>[1, 2^29 - 1]</code>, numeric strings are still accepted so the <code>.proto</code> path keeps working, and anything else throws.</span>",
-    "c5.ver1": "Affected: ≤ 5.1.1 (verified on 5.1.0)",
-    "c5.ver2": "Fixed in: 5.1.2",
-    "c5.ver3": "Not affected: the .proto path via schema.parse",
-    "c6.teaser": "The <code>udid</code> parameter flows straight into a shell command in the <code>prepare_ios_simulator</code> tool - any connected MCP client can run arbitrary commands on the host.",
-    "c6.summary": "The <code>prepare_ios_simulator</code> tool takes the <code>udid</code> parameter from the MCP client and interpolates it straight into shell commands through <code>execAsync</code>, at four separate call sites. The only protection is the pair of double quotes wrapped around the value - but those quotes sit inside a string the attacker controls, so closing the quote early is enough to break out of the intended command.",
-    "c6.impact": "Any MCP client connected to the server can execute arbitrary OS commands on the host with the privileges of the MCP server process - full filesystem access, credential theft, and lateral movement from there. It is especially uncomfortable in the MCP context, because tool-call parameters are usually generated by a model: untrusted content can reach <code>udid</code> without a human ever seeing it.",
-    "c6.nocve": "<b>Why there is no CVE:</b> <span>The advisory is published publicly on the appium/appium-mcp repository and credits me as the reporter, but no CVE ID was ever assigned. Requesting a CVE is the maintainer's call, and they did not request one - I did want a CVE for this finding and said so, and I still do not know the reason. The consequence is that it never entered the GitHub Global Advisory Database and does not surface in <code>npm audit</code>. I still list it here, labelled for exactly what it is: a published, credited finding - not a CVE.</span>",
-    "c6.path1": "src/tools/ios/prepare-ios-simulator.ts - before v1.86.5",
-    "c6.note1": "<b>The flaw:</b> <span><code>execAsync</code> is Node's <code>exec()</code> - it always goes through a shell. The <code>udid</code> value arrives straight from the tool-call parameters with no format validation at all, even though a legitimate UDID is nothing but hex digits and dashes.</span>",
-    "c6.note2": "<b>Why the quotes don't save it:</b> <span>The quotes added by the template literal are closed early by the payload itself. The trailing <code>echo \"x</code> exists only to reopen a quote for the rest of the command, keeping it syntactically valid so nothing errors out - and the injected command runs in full.</span>",
-    "c6.ver1": "Affected: ≥ 1.49.0, ≤ 1.86.4",
-    "c6.ver2": "Fixed in: 1.86.5",
-    "c5.vector": "<b>CVSS 3.1</b>&nbsp; AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    "badge.rewarded": "Rewarded $1,000",
-
-    "c4.summary": "The v5.0.0 patch for CVE-2026-55849 replaced <code>execSync</code> with <code>execFileSync</code>, but it also introduced a Windows-only branch. When npm resolves to a batch file (<code>npm.cmd</code>), the tool runs <code>execFileSync('cmd.exe', ['/c', execPath, ...args])</code>. Node escapes arguments following the <code>CommandLineToArgvW</code> convention, but <code>cmd.exe</code> parses the command line with a completely different set of rules: it handles the metacharacters <code>&amp;</code>, <code>|</code>, <code>&gt;</code> and <code>^</code> first, and it does not understand <code>&#92;&quot;</code> escaping. So the user-supplied <code>--workspace</code> value can still break out of the intended command - this time only on Windows.",
-    "c4.impact": "Arbitrary command execution with the privileges of the user running the CLI on Windows machines - data exfiltration, modifying or deleting files, and depending on the deployment, possible privilege escalation. Since this is still an SBOM generator running automatically inside pipelines, Windows CI runners are a direct target. Worth noting: this is the patch for an earlier CVE, so anyone who upgraded to 5.0.0 to escape CVE-2026-55849 is still in scope.",
-    "c4.path1": "src/npmRunner.ts - v5.0.0",
-    "c4.note1": "<b>The flaw:</b> <span><code>execFileSync</code> does not go through Node's shell - but here <code>cmd.exe</code> <em>is</em> the shell. All of <code>args</code> gets joined back into a single command line and handed to <code>cmd.exe /c</code>, which then re-parses it under its own rules.</span>",
-    "c4.note2": "<b>The fix:</b> <span>v6.0.0 removes the <code>cmd.exe</code> branch entirely. It accepts only a path to the npm CLI <code>.js</code> file and throws otherwise, always spawning <code>node -- npm-cli.js</code> with <code>shell: false</code>. With no shell left in the chain, there are no metacharacters left to interpret.</span>",
-    "c4.ver1": "Affected: 5.0.0 (Windows only)",
-    "c4.ver2": "Fixed in: 6.0.0",
-    "c4.ver3": "Workaround: point npm_execpath at npm-cli.js",
-
-    "c1.summary": "OS command injection through the <code>--workspace &lt;value&gt;</code> option. When the <code>npm_execpath</code> environment variable is set, the tool invokes the npm executable directly and is safe. But if <code>npm_execpath</code> is empty or unset, the tool falls back to a path that spawns a subshell and concatenates <code>'npm ' + args.join(' ')</code> without escaping. Shell metacharacters such as <code>;</code>, <code>&amp;&amp;</code> and <code>|</code> are interpreted by the shell, letting an attacker break out of the intended command.",
-    "c1.impact": "Arbitrary command execution with the privileges of the user running the CLI - data exfiltration, modifying or deleting files, and depending on the deployment, possible privilege escalation. Especially concerning in CI/CD, since this is an SBOM generator that usually runs automatically inside pipelines.",
-    "c1.path1": "src/npmRunner.ts - before v5.0.0",
-    "c1.note1": "<b>The flaw:</b> <span><code>args</code> carries the user-supplied <code>--workspace</code> value, yet it is joined into a string and handed to a shell. The comment's assumption that “we have complete control over args” is simply wrong.</span>",
-    "c1.note2": "<b>The fix:</b> <span>Replace <code>execSync</code> (which goes through a shell) with <code>execFileSync</code> - arguments are passed as an array, so the shell never interprets metacharacters.</span>",
-    "c1.ver1": "Affected: ≥ 2.1.0, &lt; 5.0.0",
-    "c1.ver2": "Fixed in: 5.0.0",
-    "c1.ver3": "Workaround: set npm_execpath",
-
-    "c2.summary": "The <code>POST /webhooks/nextcloud</code> endpoint is unauthenticated by default, because two root causes stack up. First, <code>webhook_secret</code> defaults to <code>None</code> and no startup validator enforces it, even while vector sync is enabled. Second, the entire check sits inside an <code>if secret:</code> branch - so when the secret is unset, the check is skipped completely: it logs a single warning and then processes the request anyway.",
-    "c2.impact": "An attacker needs no credentials, only network access to port 8000, to delete or force a re-index of any user's vector embeddings in Qdrant. Combined with <code>user_id</code> being read straight from the attacker-supplied payload, they can spoof a uid and loop through document IDs to wipe every user's semantic search index - recovering requires a full re-scan.",
-    "c2.note1": "<b>The flaw:</b> <span>With no secret configured, execution falls into the <code>else</code> branch - it only logs a warning and keeps processing the request. Fail-open instead of fail-closed.</span>",
-    "c2.note2": "<b>The flaw:</b> <span>The user identity is read straight from the request body and never checked against a session or token - a trust boundary violation that allows uid spoofing.</span>",
-    "c2.ver1": "Affected: ≤ 0.117.1",
-    "c2.ver2": "Fixed in: 0.117.2",
-
-    "c3.summary": "When running with <code>TRANSPORT=http</code>, the MCP endpoint has no authentication layer at all. The project only attaches <code>CORSMiddleware</code> and never sets <code>mcp.auth</code>, while FastMCP enables its auth middleware only when <code>mcp.auth</code> has a value. As a result, anyone who can reach the port can open a valid session and call all four NetBox tools. Worse, the README documents Docker usage with <code>HOST=0.0.0.0</code> and <code>-p 8000:8000</code> in three places without mentioning authentication once.",
-    "c3.impact": "Full read access to all NetBox data without credentials - devices, IPs, VLANs, racks, circuits, VMs, and the changelog containing usernames. Complete loss of confidentiality; integrity and availability are unaffected.",
-    "c3.note1": "<b>The flaw:</b> <span>Nothing anywhere in the codebase assigns <code>mcp.auth</code>. <code>\"Authorization\"</code> appears only in the list of allowed CORS headers - and CORS is a browser policy, not authentication.</span>",
-    "c3.ver1": "Affected: ≤ 1.2.0",
-    "c3.ver2": "Fixed in: 1.2.1",
-
-    "link.cve": "View the record on cve.org ↗",
-    "link.ghsa": "View the GHSA advisory ↗",
-    "link.patch": "View the patch (PR #149) ↗",
-
-    "journey.h2": "My <span class=\"grad-text\">journey</span>",
-    "journey.sub": "Milestones, most recent first, dated by advisory publication or by the day the report was accepted.",
-    "tlb.time": "Patched Jul 9, 2026 · Mapbox bug bounty · HIGH",
-    "tlb.p": "<code>compile.js</code> generates code through <code>new Function()</code> but skipped <code>field.tag</code> during identifier validation - an attacker-supplied schema could run arbitrary JavaScript. Mapbox shipped the fix in version 5.1.2 just one day after I reported it.",
-    "tl0.time": "Disclosed Jul 7, 2026 · CVE-2026-71538 · HIGH",
-    "tla.time": "Disclosed Jun 28, 2026 · GHSA (no CVE) · HIGH",
-    "tla.p": "The <code>udid</code> parameter of the <code>prepare_ios_simulator</code> tool flows straight into a shell command, letting any MCP client run arbitrary commands on the host. Fixed in version 1.86.5. The advisory was published and credited, but the maintainers never requested a CVE, so this finding has no CVE ID.",
-    "tl1.time": "Disclosed Jun 18, 2026 · CVE-2026-57207 · MODERATE",
-    "tl2.time": "Disclosed Jun 16, 2026 · CVE-2026-55849 · HIGH",
-    "tl3.time": "Disclosed Jun 14, 2026 · CVE-2026-55640 · CRITICAL",
-    "tl0.p": "The patch for CVE-2026-55849 left behind a Windows-only <code>cmd.exe /c</code> branch - <code>--workspace</code> still injects commands. Fixed in version 6.0.0.",
-    "tl1.p": "The MCP endpoint has no authentication when running <code>TRANSPORT=http</code>, exposing all NetBox infrastructure data without credentials. Fixed in version 1.2.1.",
-    "tl2.p": "Command injection through the <code>--workspace</code> option when <code>npm_execpath</code> is unset, leading to arbitrary command execution inside SBOM-generating CI/CD pipelines. Fixed in version 5.0.0.",
-    "tl3.p": "The webhook endpoint is unauthenticated by default, and the uid comes straight from the payload - allowing every user's vector search index to be wiped. Fixed in version 0.117.2.",
-    "tl4.time": "FIRST YEAR · HCMUTE",
-    "tl4.h3": "Where the research started",
-    "tl4.sub": "Information Security - HCMUTE",
-    "tl4.p": "From my very first year I started learning the fundamentals of Information Security and reading the source code of open-source projects to hunt for vulnerabilities.",
-
-    "contact.h2": "Let's <span class=\"grad-text\">connect</span>",
-    "contact.p": "If you'd like to talk security, collaborate on research, or just say hello - send me an email or reach out through the links below.",
-
-    "wu.h2": "Bug hunting <span class=\"grad-text\">journal</span>",
-    "wu.sub": "Behind every CVE is a process of reading code, forming a hypothesis, and verifying it. Here is how I got from a suspicious line of code to a published advisory.",
-    "wu1.s1h": "Why I picked this target",
-    "wu1.s1p": "SBOM generators run automatically inside the CI/CD pipelines of a great many projects, usually with fairly broad permissions. A command execution flaw here reaches much further than one in a single application, so build-time tooling is where I look first.",
-    "wu1.s2h": "The first clue",
-    "wu1.s2p": "I grepped the whole codebase for process-spawning calls: <code>exec</code>, <code>execSync</code>, <code>spawn</code>. Right in <code>npmRunner.ts</code> sat a reassuring comment claiming it was “okay since we have complete control over args”. Comments like that usually mark an assumption nobody revisited after the code changed.",
-    "wu1.s3h": "Tracing the data flow",
-    "wu1.s3p": "Walking back from the <code>execSync</code> call up to the CLI, I found that the <code>--workspace</code> option value flows straight into the <code>args</code> array with no sanitisation anywhere along the way. The comment's assumption collapses: part of <code>args</code> comes from the user.",
-    "wu1.s4h": "What triggers it",
-    "wu1.s4p": "The dangerous branch only runs when <code>npm_execpath</code> is empty or unset - that is, when the tool is invoked directly rather than through an npm script. That is exactly why the bug survived so long: on the most common path, execution takes the safe branch.",
-    "wu1.s5h": "Report &amp; outcome",
-    "wu1.s5p": "I reported it privately to the maintainers with a minimal PoC and suggested replacing <code>execSync</code> with <code>execFileSync</code>. The patch shipped in v5.0.0, and the CVE was assigned a CVSS 4.0 score of 8.5 (High).",
-    "wu2.s1h": "The context",
-    "wu2.s1p": "MCP servers are a very young layer of software, appearing fast and mostly written on the assumption that they only ever run on someone's personal machine. That assumption tends to stop holding the moment a user puts one in a container and exposes a port.",
-    "wu2.s2h": "The anomaly",
-    "wu2.s2p": "I went through every route that accepts outside requests and stopped at the webhook receiver. The entire signature check sits inside a single <code>if secret:</code> block - meaning that if no secret exists, the check simply never runs.",
-    "wu2.s3h": "Confirming the default",
-    "wu2.s3p": "I checked the settings layer: <code>webhook_secret</code> defaults to <code>None</code>, and no startup validator enforces it even when vector sync is turned on. So the project's default configuration is also its unauthenticated configuration.",
-    "wu2.s4h": "Raising the severity",
-    "wu2.s4p": "Reading further into the parser, I found <code>user_id</code> being taken straight from the request payload. An attacker not only reaches the endpoint but also gets to choose who they are - enough to walk through document IDs and wipe every user's vector index.",
-    "wu2.s5h": "Report &amp; outcome",
-    "wu2.s5p": "I reported it through a GitHub Security Advisory. The maintainer responded quickly, switched the logic to fail-closed, and made the secret mandatory when webhooks are enabled. Fixed in 0.117.2, with a CVSS 3.1 score of 9.1 (Critical).",
-    "wu3.s1h": "Building on the previous lesson",
-    "wu3.s1p": "After CVE-2026-55640 I hypothesised that missing authentication was systemic across the whole MCP server ecosystem rather than specific to one project. I took a list of popular MCP servers and reviewed their transport setup one by one.",
-    "wu3.s2h": "The CORS trap",
-    "wu3.s2p": "In netbox-mcp-server things looked fine at first glance because <code>\"Authorization\"</code> did appear in the code. But it only appears in the list of headers CORS permits. CORS is a browser policy; it stops nothing sent with curl.",
-    "wu3.s3h": "Proving it by finding nothing",
-    "wu3.s3p": "FastMCP only enables its auth middleware when <code>mcp.auth</code> has a value. I grepped the entire codebase and found not one line assigning that attribute. Sometimes the most convincing evidence of a vulnerability is the complete absence of the code that should have been there.",
-    "wu3.s4h": "Documentation is part of the vulnerability",
-    "wu3.s4p": "The README shows Docker usage with <code>HOST=0.0.0.0</code> and a published port in three separate places, never once mentioning authentication. A user following the documentation correctly ends up exposing their own infrastructure data to the network - which is why I included CWE-1059 in the report.",
-    "wu3.s5h": "Report &amp; outcome",
-    "wu3.s5p": "NetBox Labs took it on and shipped 1.2.1 along with documentation updates. The CVE was assigned 5.9 (Moderate) - lower than the previous two because only confidentiality is affected.",
-    "wu4.s1h": "Re-reading my own patch",
-    "wu4.s1p": "After v5.0.0 shipped to fix CVE-2026-55849, I did not close the file - I read the patch again. A change at the process-spawning layer is exactly where a fresh bug tends to appear: whoever writes the fix is busy thinking about the old flaw, not about the other paths through the code.",
-    "wu4.s2h": "The patch was more than one line",
-    "wu4.s2p": "v5.0.0 did not simply swap <code>execSync</code> for <code>execFileSync</code>. It also added a Windows-only branch for <code>.cmd</code>/<code>.bat</code> files, and that branch names a shell outright: <code>cmd.exe</code>. Any code that reaches for a shell by hand deserves a second look.",
-    "wu4.s3h": "Node and cmd.exe do not speak the same language",
-    "wu4.s3p": "Node joins the argument array into a command line following the <code>CommandLineToArgvW</code> convention - wrap in double quotes, escape quotes with a backslash. But <code>cmd.exe</code> does not use those rules: it processes <code>&amp;</code>, <code>|</code>, <code>&gt;</code> and <code>^</code> first, and it has no idea what <code>&#92;&quot;</code> means. This is precisely the bug class Node.js itself had to patch in CVE-2024-27980.",
-    "wu4.s4h": "The dangerous branch is the default one",
-    "wu4.s4p": "This is what kept the severity level with the previous CVE: on Windows, the system npm lookup runs <code>where npm</code>, and that command almost always returns <code>npm.cmd</code> first. So the <code>cmd.exe</code> branch is not a rare edge case - it is the ordinary path for every Windows user.",
-    "wu4.s5h": "Report &amp; outcome",
-    "wu4.s5p": "I reported back to the maintainers with a PoC that runs on Windows. This time they dropped the <code>cmd.exe</code> branch altogether rather than adding more escaping: v6.0.0 always resolves to the npm CLI <code>.js</code> file and spawns it through <code>node</code> with <code>shell: false</code>. The CVE was assigned a CVSS 4.0 score of 8.5 (High) - the same as the previous one.",
-
-    "wu5.s1h": "A different bug class, the same way of thinking",
-    "wu5.s1p": "After a run of command injection CVEs I moved to a close relative: code injection. The way I pick targets did not change - look for places where a program writes its own source and then runs it through <code>new Function()</code> or <code>eval</code>. pbf is the protobuf library sitting underneath Mapbox GL JS and a great many vector tile pipelines, and its <code>compile.js</code> is exactly that: a code generator.",
-    "wu5.s2h": "An existing guard means the risk is already acknowledged",
-    "wu5.s2p": "An earlier release had added <code>validateIdentifier()</code> to block injection through field names. To me an existing guard is good news rather than a reason to move on: it confirms the threat model was accepted by the authors themselves, and all that remains is taking inventory of whether the guard covers every entrance.",
-    "wu5.s3h": "Comparing the two lists",
-    "wu5.s3p": "I listed every schema-derived value that gets interpolated into the generated source string, then placed it next to the list of values that actually pass through <code>validateIdentifier()</code>. Message names, field names, oneof names and enum value names appear on both. <code>field.tag</code> appears only on the first - and it shows up in the read path as well as the write path.",
-    "wu5.s4h": "Why it survived: the type lies",
-    "wu5.s4p": "A tag is conceptually an integer, so nobody thought it needed sanitising. But this is JavaScript and the schema is a plain object - nothing requires <code>tag</code> to be a number. On top of that, the <code>.proto</code> parser always coerces tags through <code>Number()</code>, so along the documented path the flaw never surfaces. The vector only opens when an application accepts a schema object from outside.",
-    "wu5.s5h": "Report &amp; outcome",
-    "wu5.s5p": "I submitted the report privately through Mapbox's bug bounty programme on HackerOne. They moved fast: just one day later v5.1.2 shipped with <code>validateTag()</code> added to the very loop that already ran <code>validateIdentifier()</code>, and the release notes state plainly that it fixes a vulnerability in the compiler. The report was accepted as valid and rewarded $1,000. Since the original report is still private, I only cover the bug class, the approach and the public patch here: no PoC and no internal report details.",
-    "wu6.s1h": "Changing the question I ask of an MCP server",
-    "wu6.s1p": "My two previous MCP findings both revolved around “who can call the tool”. This time I switched to “where do the tool's parameters end up”. MCP feeds model-generated parameters straight into the handler, which makes every command-execution sink in an MCP server worth reading closely.",
-    "wu6.s2h": "Sink first, source second",
-    "wu6.s2p": "I grepped the repository for process-spawning calls and stopped at <code>prepare-ios-simulator.ts</code>: four <code>execAsync</code> calls, all built from template literals. A template literal next to <code>exec</code> is almost always a hand-assembled command string.",
-    "wu6.s3h": "Tracing the udid parameter",
-    "wu6.s3p": "Walking back up to the tool schema, <code>udid</code> is a free-form string: no regex, no character allow-list. A real simulator UDID is just a hex UUID, so validating the format would have been cheap - and it simply was not there.",
-    "wu6.s4h": "Breaking out of the quotes",
-    "wu6.s4p": "The value is wrapped in double quotes, so the payload has to close the quote and reopen it to keep the command valid. I built a close-inject-reopen payload and confirmed it with a harmless command writing a file into <code>/tmp</code> - enough to prove the issue without touching anything on the system.",
-    "wu6.s5h": "Report &amp; outcome",
-    "wu6.s5p": "I reported it privately through a GitHub Security Advisory with a PoC, suggesting a switch to <code>execFile</code> with an argument array plus UDID format validation. The patch shipped in 1.86.5 and the advisory was published crediting me as the reporter. I did ask for a CVE and raised it with the maintainers, but no request was filed - and that part I still do not understand.",
-
-    "av.cap1": "Where it all happens - reading source at midnight",
-    "av.cap2": "Saigon - Independence Palace",
-    "av.cap3": "A quiet moment in a long day",
-    "av.cap4": "A book café - an easy afternoon",
-
-    "btn.viewCode": "View vulnerable code",
-    "btn.hideCode": "Hide vulnerable code",
-    "btn.copy": "Copy",
-    "btn.copied": "Copied",
-    "btn.copyFail": "Failed",
-    "aria.menuOpen": "Open menu",
-    "aria.menuClose": "Close menu",
-    "aria.top": "Back to top",
-    "aria.lang": "Chuyển sang tiếng Việt",
-    "roles": ["Security Researcher","Information Security student @ HCMUTE","Vulnerability Researcher","Responsible Disclosure"],
-
-    "term.hint": "Type a command, or tap:",
-    "term.welcome": "Interactive terminal - type <b>help</b> to list the commands.",
-    "term.notfound": "command not found. Type 'help' for the list.",
-    "term.help": "Available commands:",
-    "term.helpList": [
-      ["help", "show this list of commands"],
-      ["whoami", "a quick rundown of who I am"],
-      ["findings", "list every finding (alias: cve, ls)"],
-      ["writeup", "open the bug hunting journal"],
-      ["contact", "email and other channels"],
-      ["banner", "redraw the header banner"],
-      ["clear", "clear the screen"]
-    ],
-    "term.whoami": [
-      ["handle", "fortress"],
-      ["name", "Võ Phú Vinh"],
-      ["major", "Information Security - HCMUTE"],
-      ["year", "second-year student"],
-      ["gpa", "3.07 / 4.0"],
-      ["focus", "vulnerability research, responsible disclosure"],
-      ["based in", "Ho Chi Minh City, Vietnam"]
-    ],
-    "term.cveHead": "Findings credited:",
-    "term.cveTail": "Full details are in the feed on the home page.",
-    "term.contact": "Contact channels:",
-    "term.goWriteup": "Opening the bug hunting journal..."
+   Không có con số nào viết cứng ở đây: số CVE, số góc thành, số cột biểu đồ, số dòng danh sách
+   đều tính từ dữ liệu, nên thêm finding thì cả trang tự giãn theo.                    */
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const STR = window.STR, POST = window.POST, root = document.documentElement, main = $("#view");
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const MQ = matchMedia("(max-width: 859px)"), phone = () => MQ.matches;   // cùng ngưỡng với styles.css
+  // Điện thoại thấp (low, tiny): tên một dòng, bớt chữ. Chốt lúc mở trang và khi xoay máy, không theo từng lần thanh địa chỉ ẩn hiện, để chữ không nhảy khi cuộn
+  let fitW = 0, fitH = 0;
+  function fit() {
+    const w = innerWidth, h = innerHeight; if (w === fitW && Math.abs(h - fitH) < 130) return;
+    fitW = w; fitH = h; root.classList.toggle("low", w < 640 && h > w && h <= 880); root.classList.toggle("tiny", w < 860 && h > w && h < 600);
   }
-};
+  const MAIL = "vophuvinh15012007@gmail.com", GH = "https://github.com/fortress07", FB = "https://www.facebook.com/f0r7r355";
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M12.500 5.500L19 12l-6.500 6.500"/></svg>';
 
-let lang = "vi";
-try{
-  const saved = localStorage.getItem("fortress-lang");
-  if(saved === "vi" || saved === "en") lang = saved;
-}catch(err){}
+  /* ── Ngôn ngữ ──────────────────────────────────────────────────────────── */
+  let L = 0;                                                   // 0 = tiếng Việt, 1 = tiếng Anh
+  try { L = localStorage.getItem("fortress-lang") === "en" ? 1 : 0; } catch (e) { }
+  const t = v => { const x = typeof v === "string" && v in STR ? STR[v] : v; return Array.isArray(x) ? x[L] : x; };
+  const day = d => { const [y, m, n] = d.split("-"); return L ? new Date(Date.UTC(+y, m - 1, +n)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : `${n}/${m}/${y}`; };
 
-const t = key => (I18N[lang][key] !== undefined ? I18N[lang][key] : I18N.vi[key]);
+  /* ── Dữ liệu ───────────────────────────────────────────────────────────── */
+  // Mức nghiêm trọng, phiên bản CVSS và loại finding suy ra từ điểm, vector và mã, nên không phải khai báo
+  const F = window.FINDINGS.map(f => ({
+    kind: /^CVE-/i.test(f.id) ? "cve" : "bounty", sev: f.score >= 9 ? "critical" : f.score >= 7 ? "high" : f.score >= 4 ? "moderate" : "low",
+    ver: (/CVSS:([\d.]+)/.exec(f.vector) || [])[1] || "", name: f.id, sub: "", ...f
+  })).sort((a, b) => b.date.localeCompare(a.date));
+  const TOP = F.slice(0, 8), slot = i => i % TOP.length;       // những finding đang hiện trên toà thành
+  const uniq = a => new Set(a).size;
+  const bare = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };   // bỏ thẻ, cho tiêu đề tab
+  const kindTag = f => `<span class="tag tag-${f.kind}">${t("kind." + f.kind)}${f.reward ? " · " + f.reward : ""}</span>`;
+  const label = f => f.kind === "cve" ? f.id : f.repo || f.pkg;
+  const cvss = f => `CVSS ${f.ver}`;
 
-const langBtn = document.getElementById("langBtn");
-const metaDesc = document.getElementById("metaDesc");
-const burger = document.getElementById("burger");
-const navLinks = document.getElementById("navLinks");
-const toTop = document.getElementById("toTop");
-const typingEl = document.getElementById("typing");
-
-// Mỗi card là một finding; data-kind cho biết nó được ghi nhận dưới dạng nào:
-// cve (có CVE ID), advisory (publish nhưng không xin CVE), bounty (bug bounty).
-// Đếm tách bạch để một finding không có CVE không bao giờ bị cộng vào số CVE.
-const findingCards = [...document.querySelectorAll("#cve .cve")];
-const countKind = kind => findingCards.filter(c => c.dataset.kind === kind).length;
-const statCounts = {
-  find: findingCards.length,
-  cve: countKind("cve"),
-  advisory: countKind("advisory"),
-  bounty: countKind("bounty"),
-  pkg: new Set([...document.querySelectorAll("#cve .pkg")].map(el => el.textContent.trim())).size,
-  cwe: new Set(
-    [...document.querySelectorAll("#cve .cwe-row .tag")]
-      .map(el => (el.textContent.match(/CWE-\d+/) || [])[0])
-      .filter(Boolean)
-  ).size
-};
-document.querySelectorAll(".stat .num[data-stat]").forEach(el => {
-  if(statCounts[el.dataset.stat] !== undefined) el.dataset.count = statCounts[el.dataset.stat];
-});
-
-const cveList = document.querySelector("#cve .cve-list");
-[...cveList.querySelectorAll(".cve")]
-  .sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""))
-  .forEach(el => { el.classList.remove("d1", "d2", "d3"); cveList.appendChild(el); });
-
-const wuIndex = document.getElementById("wuIndex");
-[...cveList.querySelectorAll(".cve")].forEach(card => wuIndex.appendChild(card.cloneNode(true)));
-
-// ── Bảng thống kê ở đầu trang writeup ────────────────────────────────────────
-// Số liệu đọc ngược từ chính các card finding, nên thêm một finding mới là
-// biểu đồ tự cập nhật theo - không có bảng số nào chép tay ở đây.
-const statBoard = document.getElementById("statBoard");
-const SEV_CLASS = {Critical:"crit", High:"high", Moderate:"mod", Low:"low"};
-
-function boardRows(){
-  return [...cveList.querySelectorAll(".cve")].map(c => ({
-    id:    c.querySelector(".cve-id").textContent.trim(),
-    pkg:   c.querySelector(".pkg").textContent.trim(),
-    score: parseFloat(c.querySelector(".score .val").textContent) || 0,
-    std:   c.querySelector(".score .of").textContent.trim(),
-    sev:   c.querySelector(".sev-label").textContent.trim(),
-    slug:  c.dataset.slug
-  })).sort((a, b) => b.score - a.score);
-}
-
-function buildBoard(){
-  if(!statBoard) return;
-  const rows = boardRows();
-  const count = {};
-  rows.forEach(r => { count[r.sev] = (count[r.sev] || 0) + 1; });
-  const keys = ["Critical", "High", "Moderate", "Low"].filter(s => count[s]).map(s =>
-    '<span class="key s-' + SEV_CLASS[s] + '"><i></i>' + s + "<b>" + count[s] + "</b></span>").join("");
-
-  const bars = rows.map(r => {
-    const cls = "s-" + (SEV_CLASS[r.sev] || "high");
-    return '<a class="bar-row ' + cls + '" href="#/' + r.slug + '" title="' + r.pkg + " · " + r.std + '">' +
-      '<span class="bar-name"><b>' + r.id + "</b><i>" + r.pkg + "</i></span>" +
-      '<span class="bar-track"><span class="bar-fill" data-w="' + (r.score * 10) + '%"></span></span>' +
-      '<span class="bar-val">' + r.score.toFixed(1) + "<i>" + r.std.replace("CVSS ", "v") + "</i></span>" +
-      '<span class="bar-sev">' + r.sev + "</span></a>";
-  }).join("");
-
-  statBoard.innerHTML =
-    '<div class="board-head"><div><h3>' + t("stats.h") + "</h3><p>" + t("stats.sub") + "</p></div>" +
-    '<div class="board-keys">' + keys + "</div></div>" +
-    '<div class="board-bars">' + bars + "</div>" +
-    '<div class="board-axis"><span></span><span class="ticks"><i>0</i><i>5</i><i>10</i></span>' +
-    '<span class="note">' + t("stats.scale") + "</span></div>";
-  showBars(statBoard);
-}
-
-// Thanh chạy từ 0 tới điểm thật, cùng cách với vòng tròn CVSS trên card.
-function showBars(scope){
-  scope.querySelectorAll(".bar-fill").forEach(b => {
-    setTimeout(() => b.style.setProperty("--w", b.dataset.w), 200);
-  });
-}
-
-// Bộ lọc theo loại finding. Loại nào chưa có card nào thì không hiện nút.
-const filterBar = document.getElementById("filters");
-const KINDS = ["all", "cve", "advisory", "bounty"];
-let activeKind = "all";
-function buildFilters(){
-  filterBar.innerHTML = "";
-  const legend = document.createElement("legend");
-  legend.className = "sr-only";
-  legend.textContent = t("filter.aria");
-  filterBar.appendChild(legend);
-  KINDS.forEach(kind => {
-    const n = kind === "all" ? findingCards.length : countKind(kind);
-    if(!n) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.dataset.kind = kind;
-    btn.setAttribute("aria-pressed", String(kind === activeKind));
-    btn.innerHTML = t("filter." + kind) + '<span class="n">' + n + "</span>";
-    btn.addEventListener("click", () => { activeKind = kind; applyFilter(); });
-    filterBar.appendChild(btn);
-  });
-}
-function applyFilter(){
-  findingCards.forEach(c => {
-    c.classList.toggle("hide", activeKind !== "all" && c.dataset.kind !== activeKind);
-  });
-  filterBar.querySelectorAll("button").forEach(b => {
-    b.setAttribute("aria-pressed", String(b.dataset.kind === activeKind));
-  });
-}
-
-document.querySelectorAll(".cve[data-date]").forEach(card => {
-  const chip = document.createElement("span");
-  chip.className = "date-chip";
-  card.querySelector(".cve-head").appendChild(chip);
-});
-
-function fmtDate(d){
-  return lang === "vi"
-    ? d.toLocaleDateString("vi-VN", {day:"2-digit", month:"2-digit", year:"numeric"})
-    : d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
-}
-let lastPush = null;
-function renderStatus(){
-  document.querySelectorAll(".cve[data-date]").forEach(card => {
-    card.querySelector(".date-chip").textContent = fmtDate(new Date(card.dataset.date));
-  });
-  if(lastPush) document.getElementById("lastUpdate").textContent = fmtDate(lastPush);
-}
-
-fetch("https://api.github.com/repos/fortress07/profile/commits/main")
-  .then(r => r.ok ? r.json() : null)
-  .then(d => {
-    const iso = d && d.commit && d.commit.committer && d.commit.committer.date;
-    if(iso){ lastPush = new Date(iso); renderStatus(); }
-  })
-  .catch(() => {});
-
-function applyLang(){
-  document.documentElement.lang = lang;
-  document.title = t("meta.title");
-  metaDesc.setAttribute("content", t("meta.desc"));
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const v = t(el.dataset.i18n);
-    if(typeof v === "string") el.innerHTML = v;
-  });
-
-  document.querySelectorAll(".code-toggle").forEach(btn => {
-    const open = btn.getAttribute("aria-expanded") === "true";
-    btn.querySelector(".lbl").textContent = open ? t("btn.hideCode") : t("btn.viewCode");
-  });
-  document.querySelectorAll(".copy").forEach(btn => {
-    if(!btn.classList.contains("done")) btn.textContent = t("btn.copy");
-  });
-  renderStatus();
-  buildFilters();
-  buildBoard();
-  if(typeof buildHints === "function"){
-    buildHints();
-    termOut.innerHTML = "";
-    termBanner();
-    avCap.textContent = t("av.cap" + (avI + 1));
+  function chrome() {
+    root.lang = L ? "en" : "vi"; document.title = pageTitle || t("meta.title"); $("#metaDesc").content = t("meta.desc");
+    $$("[data-t]").forEach(e => { if (!main.contains(e)) e.innerHTML = t(e.dataset.t); });
+    $$("[data-tl]").forEach(e => { e.setAttribute("aria-label", t(e.dataset.tl)); e.title = t(e.dataset.tl); });
+    $$("#btnLang [data-l]").forEach(e => e.classList.toggle("on", +e.dataset.l === L));
+    $("#conIn").setAttribute("aria-label", t("term.input"));
+    showUpdated(); hoist(); seatKey = "";
   }
 
-  const menuOpen = navLinks.classList.contains("open");
-  burger.setAttribute("aria-label", menuOpen ? t("aria.menuClose") : t("aria.menuOpen"));
-  toTop.setAttribute("aria-label", t("aria.top"));
-  langBtn.setAttribute("aria-label", t("aria.lang"));
-  langBtn.querySelector(".vi").classList.toggle("on", lang === "vi");
-  langBtn.querySelector(".en").classList.toggle("on", lang === "en");
+  /* ── Toà thành và đạo diễn camera ──────────────────────────────────────── */
+  const Fort = window.Fort, canvas = $("#fort");
+  // Góc thành quay ra trước ở trang tổng quan. Từ đó nhìn rõ nhất vết nứt của chính góc ấy và của góc liền trước nó,
+  // nên chọn góc sao cho hai chỗ này là những finding đáng chú ý nhất: điểm cao, có tiền thưởng, Critical
+  const heft = TOP.map(f => f.score + (f.reward ? 3 : 0) + (f.sev === "critical" ? 2 : 0)), nB = clamp(TOP.length, 5, 8), at = i => heft[(i + nB) % nB] || 0;
+  const front = Array.from({ length: nB }, (_, i) => at(i) + at(i - 1) * .95 + at(i + 1) * .45).reduce((b, v, i, a) => v > a[b] + .01 ? i : b, 0);
+  const gl = Fort.init(canvas, TOP, { front }), C = window.CONTESTS || [];
+  const hoist = again => Fort.flags(C.map(c => ({ tier: c.prize, major: !!c.major, big: t("flag." + c.prize), name: t(c.flag || c.name) })), again);
+  root.classList.toggle("no-gl", !gl);
+  const star = (size, sw) => {
+    const p = Fort.planPaths(Math.max(5, TOP.length), size);
+    return `<path d="${p.glacis}" fill="none" stroke="currentColor" stroke-width="${sw * .6}" opacity=".45"/><path d="${p.wall}" fill="none" stroke="currentColor" stroke-width="${sw}"/><path d="${p.inner}" fill="currentColor" opacity=".28"/>` +
+      p.breaches.map((b, i) => `<circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="${sw * 1.4}" fill="var(--${TOP[i] ? TOP[i].sev : "low"})"/>`).join("");
+  };
+  $("#mark").innerHTML = star(16.5, 1.3); $("#mark").style.color = "var(--red)";
+  if (!gl) $("#plan").innerHTML = `<svg viewBox="-520 -520 1040 1040" style="color:var(--red)">${star(500, 3)}</svg>`;
 
-  restartTyping();
-}
+  const face = i => { if (!Fort.breachPos) return 0; const b = Fort.breachPos(i), a = Math.atan2(b.z, b.x), n = Math.atan2(b.nz, b.nx); let d = n - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * .62; };
+  // Dời tâm ngắm sang ngang để vết nứt i nằm giữa khung
+  const side = (i, k) => { if (!gl) return {}; const b = Fort.breachPos(i), a = face(i), c = Math.cos(a), s = Math.sin(a), d = b.x * c + b.z * s; return { tx: (b.x - d * c) * k, tz: (b.z - d * s) * k }; };
+  const REST = { tx: 0, tz: 0, sx: 0, sy: 0, fov: .62, fade0: 5, fade1: 11, fs: .56, o: 1 };   // fs: cỡ cờ, chỉ lớn hẳn ở mục CTF
+  const K = (Fort.R + 1.9) / 4.9;                              // thành càng nhiều góc càng rộng, camera lùi ra theo
+  let act = Math.max(0, TOP.findIndex(f => f.sev === "critical")), route = "home", sleeping = false, lastO = -1;
 
-langBtn.addEventListener("click", () => {
-  lang = lang === "vi" ? "en" : "vi";
-  try{ localStorage.setItem("fortress-lang", lang); }catch(err){}
-  applyLang();
-});
-
-let typeTimer = null, ri = 0, ci = 0, deleting = false;
-function restartTyping(){
-  clearTimeout(typeTimer);
-  ri = 0; ci = 0; deleting = false;
-  typingEl.textContent = "";
-  typeStep();
-}
-function typeStep(){
-  const roles = t("roles");
-  const word = roles[ri % roles.length];
-  typingEl.textContent = word.slice(0, ci);
-  let delay;
-  if(!deleting && ci < word.length){ ci++; delay = 58; }
-  else if(!deleting){ deleting = true; delay = 1900; }
-  else if(ci > 0){ ci--; delay = 24; }
-  else { deleting = false; ri = (ri + 1) % roles.length; delay = 320; }
-  typeTimer = setTimeout(typeStep, delay);
-}
-
-function runCounter(el){
-  if(el.dataset.done) return;
-  el.dataset.done = "1";
-  const target = parseFloat(el.dataset.count);
-  const dur = 1200, t0 = performance.now();
-  (function tick(now){
-    const p = Math.min((now - t0) / dur, 1);
-    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-    if(p < 1) requestAnimationFrame(tick);
-  })(t0);
-}
-
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if(!e.isIntersecting) return;
-    const el = e.target;
-    el.classList.add("show");
-    if(el.dataset.count) runCounter(el);
-    el.querySelectorAll("[data-count]").forEach(runCounter);
-    showBars(el);
-    el.querySelectorAll(".ring").forEach(r => {
-      setTimeout(() => r.style.setProperty("--p", r.dataset.p), 200);
-    });
-    io.unobserve(el);
-  });
-}, {threshold:.15, rootMargin:"0px 0px -40px 0px"});
-document.querySelectorAll(".reveal, h2").forEach(el => io.observe(el));
-
-document.querySelectorAll(".code-toggle").forEach(btn => {
-  const wrap = btn.nextElementSibling;
-  btn.addEventListener("click", () => {
-    const open = wrap.classList.toggle("open");
-    btn.setAttribute("aria-expanded", String(open));
-    btn.querySelector(".lbl").textContent = open ? t("btn.hideCode") : t("btn.viewCode");
-  });
-});
-
-document.querySelectorAll(".copy").forEach(btn => {
-  btn.addEventListener("click", async () => {
-    const pre = btn.closest(".code").querySelector("pre");
-    try{
-      await navigator.clipboard.writeText(pre.innerText);
-      btn.textContent = t("btn.copied");
-      btn.classList.add("done");
-    }catch(err){
-      btn.textContent = t("btn.copyFail");
+  // Bố cục xếp dọc: dời khung hình để vết nứt đang chọn rơi vào khoảng trống giữa tiêu đề và các thẻ
+  function aim(P) {
+    const v = $(".map-v"), b = Fort.breachPos(act), c = Math.cos(P.el), s = Math.sin(P.el); if (!v) return;
+    const d = (b.x - P.tx) * Math.cos(P.az) + (b.z - P.tz) * Math.sin(P.az), h = b.y - P.ty, y = (v.offsetTop + v.offsetHeight * .64) / canvas.clientHeight;
+    P.sy = 1 - 2 * y - (h * c - d * s) / ((P.dist - d * c - h * s) * Math.tan(REST.fov / 2));
+  }
+  // Trang tổng quan khi xếp dọc: nâng hoặc hạ thành để các vết nứt phía trước nằm ngay trên khối chữ, máy cao thấp hay chữ dài ngắn đều đúng
+  function rest(P) {
+    const e = $(".hero-foot", main); if (!e) return;
+    const c = Math.cos(P.el), s = Math.sin(P.el), H = canvas.clientHeight, room = e.offsetTop - $("#name").offsetHeight; let low = 9;
+    TOP.forEach((_, i) => { const b = Fort.breachPos(i), d = (b.x - P.tx) * Math.cos(P.az) + (b.z - P.tz) * Math.sin(P.az), h = b.y - P.ty; if (d > 0) low = Math.min(low, (h * c - d * s) / ((P.dist - d * c - h * s) * Math.tan(P.fov / 2))); });
+    if (low < 9) P.sy = 1 - 2 * (e.offsetTop - 34 - clamp((room - 230) * .22, 0, 70)) / H - low;
+  }
+  // Mỗi khu vực trên trang có một góc máy. o = độ rõ của toà thành.
+  // Những khu vực kéo cờ lên. Các chỗ còn lại hạ cờ để không che vết nứt và chữ
+  const wide = () => innerWidth >= 1280 && innerWidth / innerHeight >= 1.3;      // đủ rộng để chữ và cờ đứng cạnh nhau
+  const flat = () => innerHeight <= 520 && innerWidth >= 560;                    // điện thoại xoay ngang, cùng ngưỡng với styles.css
+  const FLY = { hero: [-.97, .97], flags: [-.97, .97], fold: 0, cta: [-.97, .97] }, SIDE_BY = { about: [-.04, .97], journey: [.05, .97] };
+  // Giữ mọi lá cờ trong khoảng lo..hi của bề ngang: rộng quá thì lùi máy, lệch thì dịch sang
+  function frame(P, [lo, hi]) {
+    let s = Fort.flagSpan(P);
+    for (let n = 0; n < 4; n++) { const k = (s[1] - s[0]) / (hi - lo); if (k <= 1) break; P.dist *= k; s = Fort.flagSpan(P); }
+    P.sx = clamp(P.sx, lo - s[0], hi - s[1]);
+  }
+  function pose(k, i) {
+    const a = innerWidth / innerHeight, tall = a < .8, mid = a >= .8 && a < 1.3, b = gl && i !== undefined ? Fort.breachPos(slot(i)) : null;
+    const P = {
+      hero: flat() ? { fs: .5, az: Fort.flagAngle(0) - .137, el: .36, dist: 11.4, ty: .55, sx: .5, sy: .04 } : tall ? { fs: .5, az: Fort.flagAngle(0) - .307, el: .44, dist: innerWidth < 640 ? 17.4 : 14.4, ty: .5, sy: innerWidth < 640 ? -.06 : .06, fade0: 1.1, fade1: 4.6 } : mid ? { fs: .5, az: Fort.flagAngle(0) - .137, el: .31, dist: 11.8, ty: .8, sy: -.02 } : { fs: .5, az: Fort.flagAngle(0) + .12, el: .25, dist: 8.7, ty: .95, sx: .06, sy: -.13 },
+      map: Object.assign(phone() ? { az: face(act), el: .6, dist: innerWidth < 640 ? 16.4 : tall ? 15.5 : 17, ty: .1 } : { az: face(act), el: .62, dist: tall ? 22 : mid ? 16.5 : 13, ty: 0, sx: -.48, sy: .02 }, side(act, phone() ? .85 : .5)),
+      flags: { fs: 1, az: Fort.flagAngle(0), el: tall ? .2 : mid ? .15 : .13, dist: 8.3, ty: tall ? 1.25 : mid ? 1.35 : 1.5, sx: .2, sy: tall ? .25 : mid ? .06 : -.12 },
+      fold: { fs: 1, az: Fort.flagAngle(0), el: .5, dist: 13, ty: .4, sx: .1, sy: .3, o: .07 },
+      about: phone() ? { az: face(act) + .7, el: 1.05, dist: 24, ty: 0, o: .16 } : { az: Fort.flagAngle(0) - .2, el: .3, dist: tall ? 19 : mid ? 14 : 12, ty: 1.1, sx: tall ? .2 : .42, sy: tall ? -.42 : -.04 },
+      cta: { az: Fort.flagAngle(0) + 2.8, el: tall ? .2 : .13, dist: 10, ty: tall ? .9 : 1.15, sx: .1, sy: !tall ? .04 : fitH < 720 ? .42 : .24 },
+      index: tall ? { az: 2, el: 1.18, dist: 21, ty: 0, sy: .5, o: .5 } : mid ? { az: 2, el: 1.14, dist: 18.5, ty: 0, sx: .58, sy: .5, o: .75 } : { az: 2, el: 1.12, dist: 13.5, ty: 0, sx: .56, sy: .28, o: .85 },
+      far: { az: 2.6, el: 1.2, dist: 17, ty: 0, sx: .5, o: .07 },
+      close: b ? { az: face(slot(i)), el: tall ? .30 : .26, dist: tall ? 7.2 : 4.7, tx: b.x * (tall ? .9 : .82), tz: b.z * (tall ? .9 : .82), ty: tall ? .15 : .3, sx: tall ? 0 : .42, sy: tall ? .34 : mid ? .16 : .02 } : {},
+      journey: tall ? { az: 4.4, el: .5, dist: 20, sy: .5, o: .45 } : mid ? { az: 4.4, el: .5, dist: 17, ty: .6, sx: .5, sy: .42, o: .7 } : { az: Fort.flagAngle(0) + 2.8, el: .32, dist: 14.6, ty: .8, sx: .45, sy: .08, o: .75 },
+      contact: tall ? { az: 5.4, el: .34, dist: 17, ty: .6, sy: -.42 } : { az: 5.4, el: .2, dist: 9.8, ty: 1, sx: .42, sy: -.2 }
+    }[k];
+    if (P.dist && k !== "close") P.dist *= K;
+    if (k === "map" && gl && phone()) aim(P);
+    const Q = Object.assign({}, REST, P), f = k === "hero" && flat() ? [.02, .97] : FLY[k] || wide() && SIDE_BY[k];
+    // Điện thoại: khung 3D cao bằng màn hình lúc thanh địa chỉ đã ẩn. Đặt cảnh gọn trong phần nhìn thấy lúc mở trang, để chữ không đè lên vết nứt
+    const v = gl && tall && k !== "hero" && k !== "map" ? clamp(fitH / canvas.clientHeight, .8, 1) : 1;
+    if (v < 1) { Q.dist /= v; Q.sy = 1 - (1 - Q.sy) * v; }
+    if (gl && f) frame(Q, f);
+    if (gl && tall && k === "hero") rest(Q);
+    return Q;
+  }
+  const ang = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; };
+  function direct(snap) {
+    const y = scrollY, vh = innerHeight, secs = $$("[data-pose]", main);
+    if (!secs.length) return;
+    let cur = secs[0], nxt = null, k = 0;
+    for (const s of secs) {
+      const top = s.getBoundingClientRect().top;
+      if (s === secs[0]) continue;
+      const p = clamp((vh - top) / vh, 0, 1);
+      if (p >= 1) { cur = s; nxt = null; k = 0; } else if (p > 0) { nxt = s; k = ease(p); break; } else break;
     }
-    setTimeout(() => {
-      btn.textContent = t("btn.copy");
-      btn.classList.remove("done");
-    }, 1800);
-  });
-});
-
-const fine = matchMedia("(pointer:fine)").matches;
-if(fine){
-  const spotlight = document.getElementById("spotlight");
-  addEventListener("pointermove", e => {
-    spotlight.style.opacity = "1";
-    spotlight.style.left = e.clientX + "px";
-    spotlight.style.top = e.clientY + "px";
-  }, {passive:true});
-  document.querySelectorAll(".card, .cve").forEach(c => {
-    c.addEventListener("pointermove", e => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", (e.clientX - r.left) + "px");
-      c.style.setProperty("--my", (e.clientY - r.top) + "px");
-    }, {passive:true});
-  });
-}else{
-  const focusIO = new IntersectionObserver(entries => {
-    entries.forEach(e => e.target.classList.toggle("focus", e.isIntersecting));
-  }, {rootMargin:"-38% 0px -38% 0px", threshold:0});
-  document.querySelectorAll(".card, .cve, .tl-item").forEach(el => focusIO.observe(el));
-}
-
-burger.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  burger.classList.toggle("open", open);
-  burger.setAttribute("aria-expanded", String(open));
-  burger.setAttribute("aria-label", open ? t("aria.menuClose") : t("aria.menuOpen"));
-});
-navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
-  burger.classList.remove("open");
-  navLinks.classList.remove("open");
-  burger.setAttribute("aria-expanded", "false");
-  burger.setAttribute("aria-label", t("aria.menuOpen"));
-}));
-
-const reduceMotion = matchMedia("(prefers-reduced-motion:reduce)").matches;
-if(!reduceMotion){
-  const cv = document.getElementById("matrix");
-  const cx = cv.getContext("2d", {alpha:true});
-  const GLYPH = "0123456789ABCDEF0101<>{}[]()/\\|$#@&*+=!?;:_";
-  const STEP = 18;
-  let drops = [], vw = 0, vh = 0;
-  function sizeMatrix(){
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    vw = innerWidth; vh = innerHeight;
-    cv.width = vw * dpr; cv.height = vh * dpr;
-    cv.style.width = vw + "px"; cv.style.height = vh + "px";
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cols = Math.ceil(vw / STEP);
-    drops = Array.from({length: cols}, (_, i) => drops[i] !== undefined ? drops[i] : Math.random() * -80);
-    drops.length = cols;
+    const g = e => pose(e.dataset.pose, e.dataset.i === undefined ? undefined : +e.dataset.i), A = g(cur), B = nxt ? g(nxt) : A, out = {};
+    for (const q in A) out[q] = q === "az" ? ang(A.az, B.az, k) : lerp(A[q], B[q], k);
+    const o = out.o; delete out.o;
+    if (gl) {
+      const sl = o < .09; if (sl !== sleeping) { sleeping = sl; Fort.sleep(sl); }
+      if (!sl) Fort.pose(out, snap);
+    }
+    if (Math.abs(o - lastO) > .004) { lastO = o; (gl ? canvas : $("#plan")).style.opacity = gl ? o.toFixed(3) : (o * .5).toFixed(3); }
+    const where = (nxt && k > .5 ? nxt : cur).dataset.pose;
+    if (gl) Fort.hoist(where in FLY && !(where === "cta" && vh < 600) || where in SIDE_BY && wide());
+    if (where !== direct.w) {
+      direct.w = where; mark();
+      Fort.focus(where === "map" ? act : where === "close" ? slot(+cur.dataset.i) : null);
+      if (where !== "hero") setLead(-1);
+    }
+    // Nhãn tan đi ngay khi bắt đầu cuộn, để không đè lên chữ đang trôi lên. Tan hết thì tắt hẳn, không còn bấm trúng được
+    const seen = where === "hero" ? clamp(1.1 - y / (vh * .17), 0, 1) : where === "map" && !phone() ? 1 : 0;
+    pins.classList.toggle("off", !gl || seen < .03); pins.style.opacity = where === "hero" ? seen.toFixed(3) : "";
+    if (route === "home") { const n = $("#name"); n.style.transform = still ? "" : `translate3d(0,${(y * .34).toFixed(1)}px,0)`; n.style.opacity = clamp(1 - y / (vh * .62), 0, 1).toFixed(3); }
   }
-  let last = 0;
-  function drawMatrix(now){
-    requestAnimationFrame(drawMatrix);
-    if(document.hidden || now - last < 55) return;
-    last = now;
-    cx.fillStyle = "rgba(10,7,9,.14)";
-    cx.fillRect(0, 0, vw, vh);
-    cx.font = "13px 'JetBrains Mono', monospace";
-    for(let i = 0; i < drops.length; i++){
-      const y = drops[i] * STEP;
-      if(y > 0){
-        const ch = GLYPH[(Math.random() * GLYPH.length) | 0];
-        cx.fillStyle = Math.random() < .06 ? "rgba(255,140,160,.55)" : "rgba(255,59,92,.26)";
-        cx.fillText(ch, i * STEP, y);
+
+  /* ── Nhãn CVE trên thành ───────────────────────────────────────────────── */
+  // Trang tổng quan: mỗi vết nứt một nhãn. Trang bản đồ: chỉ nhãn của vết nứt đang chọn.
+  const pins = $("#pins");
+  pins.innerHTML = TOP.map((f, i) => `<a class="pin sev-${f.sev} is-${f.kind}" href="#/${f.id}" data-i="${i}" tabindex="-1" aria-hidden="true"><i></i><span class="plq"><b>${f.score.toFixed(1)}</b><span><strong>${esc(label(f))}</strong><small>${f.kind === "cve" ? esc(f.pkg) : t("kind." + f.kind) + (f.reward ? " " + f.reward : "")}</small></span></span></a>`).join("");
+  const pinEls = $$(".pin", pins), behind = (i, az) => { const b = Fort.breachPos(i); return Math.cos(Math.atan2(b.z, b.x) - az) < .12; };
+  // Trên điện thoại, thanh địa chỉ ẩn hiện chỉ đổi chiều cao, thành và chữ vẫn đứng yên nên không xếp lại
+  const seatOf = () => [innerWidth, phone() ? ($(".hero-foot", main) || {}).offsetTop : innerHeight, L].join();
+  let seats = [], seatKey = "", lead = -1, leadAt = 0, held = -1;
+
+  // Xếp chỗ cho nhãn: thử nhiều độ cao và nhiều vị trí dọc theo cọc, chọn chỗ không đè lên chữ, lên nhãn khác, và ít che cờ, che vết nứt nhất.
+  // Thử ở mọi vị trí mà camera đung đưa tới, nên lúc chạy các nhãn không chạm nhau. Không còn chỗ thì ẩn nhãn đó.
+  function seat() {
+    const P = pose("hero"), W = canvas.clientWidth, sm = phone() || flat(), Z = sm ? 1 : parseFloat(getComputedStyle(pins).fontSize) / 16, m = sm ? 8 : 18, gap = sm ? 5 : 9 * Z, V = [[0, 0], [-.12, 0], [.12, 0], [0, .05], [0, -.05]].map(([a, e]) => Fort.view(P, a, e));
+    const box = (e, d) => { const r = e.getBoundingClientRect(); return [r.left - d, r.top + scrollY - d, r.right + d, r.bottom + scrollY + d]; };
+    const text = $$(".hero .who, .hero .desc, .hero .cta, .hero-r > *", main).filter(e => e.offsetWidth).map(e => box(e, sm ? 6 : 14)), bar = $("#bar").offsetHeight + 4;
+    const name = $$("#name .ln").map(e => { const r = box(e, 0); return [r[0], r[1], r[2], r[3] - (r[3] - r[1]) * .1]; });
+    const both = (a, b, d) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]) + d) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]) + d);
+    const flags = V.map(v => v.flags()), fire = V.map(v => TOP.map((_, i) => { const b = Fort.breachPos(i), [x, y] = v(b.x, b.y, b.z), r = sm ? 16 : 40 * Z; return behind(i, P.az) ? [0, 0, 0, 0] : [x - r, y - r, x + r, y + r]; }));
+    const mid = V[0](0, 0, 0)[0], ids = TOP.map((_, i) => i);
+    // Mọi chỗ được phép của từng nhãn, chỗ tốt đứng trước
+    const spots = ids.map(i => {
+      const e = pinEls[i], b = Fort.breachPos(i), back = behind(i, P.az), A = V.map(v => v(b.x, b.y + (back ? .22 : .16), b.z)), away = A[0][0] < mid ? 1 : 0, L = []; e.classList.toggle("bk", back);
+      const pn = $(".plq", e), w = pn.offsetWidth, h = pn.offsetHeight;
+      // k: phần của tấm biển nằm bên trái cọc. Nhỏ hơn 0 hay lớn hơn 1 thì biển rời hẳn sang một bên và cọc nghiêng theo, dành cho vết nứt sát mép màn hình
+      for (const s of (sm ? [14, 20, 27, 35, 45, 57, 71, 87, 105, 125, 147, 170] : [44, 56, 70, 92, 116, 142, 170, 200]).map(n => n * Z)) for (let k = sm ? -.25 : 0; k <= (sm ? 1.25 : 1); k += sm ? .0625 : .125) {
+        const o = Math.round((2 - w) * k) - 1, lean = o > 0 ? o + 9 : o < -w ? o + w - 9 : 0, B = A.map(([x, y]) => [x + o, y - s - h, x + o + w, y - s]);
+        if (B.some(r => r[0] < m || r[2] > W - m || r[1] < bar || text.some(q => both(r, q, 0)))) continue;
+        let c = Math.abs(s / Z - (sm ? (back ? 45 : 27) : back ? 92 : 70)) * .12 + Math.abs(k - away) * 4 + Math.abs(lean) * .5;
+        B.forEach((r, v) => { flags[v].forEach(q => { c += both(r, q, 0) * .032; }); fire[v].forEach((q, n) => { if (n !== i) c += both(r, q, 0) * .01; }); name.forEach(q => { c += both(r, q, 0) * .01; }); });
+        L.push({ i, s, o, lean, B, c, U: [0, 1, 2, 3].map(n => Math[n < 2 ? "min" : "max"](...B.map(r => r[n]))) });
       }
-      drops[i] = y > vh && Math.random() > .975 ? Math.random() * -30 : drops[i] + 1;
+      return L.sort((a, b) => a.c - b.c);
+    });
+    // Tìm cách xếp cả bộ sao cho hiện đủ nhãn và ít che nhất: thử từng chỗ của từng nhãn, bỏ nhánh nào chắc chắn thua cách đang giữ.
+    // Đổi thứ tự nhãn vài lần, mỗi lần chỉ thử một số bước, để máy yếu cũng xong ngay
+    const miss = i => 4000 + heft[i] * 200, clash = (a, b) => both(a.U, b.U, gap) && a.B.some((r, v) => both(r, b.B[v], gap)), order = ids.slice().sort((a, b) => spots[a].length - spots[b].length);
+    let seed = 7, low = Infinity, best = []; const rnd = n => (seed = seed * 48271 % 2147483647) % n;
+    for (let n = 0; n < 40; n++) {
+      const got = [], rem = []; let sum = 0, left = 1500; for (let k = order.length; k--;) rem[k] = sum += spots[order[k]].length ? spots[order[k]][0].c : miss(order[k]);
+      (function place(k, c) {
+        if (k === order.length) { if (c < low) { low = c; best = got.slice(); } return; }
+        const i = order[k], after = rem[k + 1] || 0;
+        for (const q of spots[i]) {
+          if (c + q.c + after >= low || left-- < 0) break;
+          if (!got.some(g => clash(g, q))) { got.push(q); place(k + 1, c + q.c); got.pop(); }
+        }
+        if (c + miss(i) + after < low) place(k + 1, c + miss(i));
+      })(0, 0);
+      for (let a = order.length - 1; a > 0; a--) { const b = rnd(a + 1); [order[a], order[b]] = [order[b], order[a]]; }
     }
+    seats = []; best.forEach(q => { seats[q.i] = q; const st = pinEls[q.i].style; st.setProperty("--s", q.s + "px"); st.setProperty("--o", q.o + "px"); st.setProperty("--h", Math.hypot(q.s, q.lean).toFixed(1) + "px"); st.setProperty("--a", Math.atan2(q.lean, q.s).toFixed(3) + "rad"); });
   }
-  sizeMatrix();
-  addEventListener("resize", sizeMatrix, {passive:true});
-  requestAnimationFrame(drawMatrix);
-}
-
-const bootEl = document.getElementById("boot");
-const BOOT = [
-  ['<span class="hd">FORTRESS BIOS v2.6</span>  ::  initialising secure profile', 0],
-  ['[<span class="ok">  OK  </span>] mounting /dev/portfolio', 180],
-  ['[<span class="ok">  OK  </span>] loading module: vulnerability_research', 330],
-  ['[<span class="ok">  OK  </span>] loading module: responsible_disclosure', 470],
-  ['[<span class="warn"> WARN </span>] 0 unpatched assumptions found in scope', 620],
-  ['[<span class="ok">  OK  </span>] verifying advisory signatures', 780],
-  ['[<span class="ok">  OK  </span>] starting session for <span class="hd">root@fortress</span>', 950],
-  ['<span class="t-dim">welcome, operator.</span>', 1150]
-];
-function endBoot(){
-  if(bootEl.classList.contains("done")) return;
-  bootEl.classList.add("done");
-  bootEl.setAttribute("aria-hidden", "true");
-  setTimeout(() => bootEl.remove(), 600);
-  try{ sessionStorage.setItem("fortress-booted", "1"); }catch(err){}
-}
-let booted = false;
-try{ booted = sessionStorage.getItem("fortress-booted") === "1"; }catch(err){}
-if(booted || reduceMotion){
-  bootEl.remove();
-}else{
-  const lines = document.getElementById("bootLines");
-  BOOT.forEach(([html, delay]) => {
-    setTimeout(() => {
-      const el = document.createElement("span");
-      el.className = "bl";
-      el.innerHTML = html;
-      lines.appendChild(el);
-    }, delay);
-  });
-  setTimeout(endBoot, 1700);
-  document.getElementById("bootSkip").addEventListener("click", endBoot);
-}
-
-const avFrame = document.getElementById("avFrame");
-const avImgs = [...avFrame.querySelectorAll(".av-img")];
-const avDots = document.getElementById("avDots");
-const avCap = document.getElementById("avCap");
-const avIdxEl = document.getElementById("avIdx");
-document.getElementById("avTotal").textContent = String(avImgs.length).padStart(2, "0");
-let avI = 0, avTimer = null;
-
-avImgs.forEach((_, i) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.setAttribute("aria-label", "Ảnh " + (i + 1));
-  b.addEventListener("click", () => { showAvatar(i); startAvatar(); });
-  avDots.appendChild(b);
-});
-
-function showAvatar(i){
-  avI = (i + avImgs.length) % avImgs.length;
-  avImgs.forEach((im, k) => im.classList.toggle("on", k === avI));
-  [...avDots.children].forEach((d, k) => d.setAttribute("aria-current", String(k === avI)));
-  avIdxEl.textContent = String(avI + 1).padStart(2, "0");
-  avCap.textContent = t("av.cap" + (avI + 1));
-  if(!reduceMotion){
-    avFrame.classList.remove("glitching");
-    void avFrame.offsetWidth;
-    avFrame.classList.add("glitching");
-  }
-}
-function startAvatar(){
-  clearInterval(avTimer);
-  if(!reduceMotion) avTimer = setInterval(() => showAvatar(avI + 1), 5200);
-}
-showAvatar(0);
-startAvatar();
-
-const termOut = document.getElementById("termOut");
-const termBody = document.getElementById("termBody");
-const termEcho = document.getElementById("termEcho");
-const termInput = document.getElementById("termInput");
-const termHint = document.getElementById("termHint");
-const CMDS = ["help", "whoami", "findings", "cve", "writeup", "contact", "banner", "clear"];
-const HINTS = ["help", "whoami", "findings", "contact"];
-let history = [], histI = -1;
-
-function esc(s){
-  return String(s).replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"}[c]));
-}
-function termPrint(html, cls){
-  const el = document.createElement("span");
-  el.className = "ln" + (cls ? " " + cls : "");
-  el.innerHTML = html;
-  termOut.appendChild(el);
-  termBody.scrollTop = termBody.scrollHeight;
-}
-function termPair(k, v, pad){
-  return '<span class="t-green">[+]</span> <span class="t-dim">' + esc(k).padEnd(pad, " ").replace(/ /g, "&nbsp;") +
-         ' :</span> <span class="t-txt">' + esc(v) + "</span>";
-}
-function termBanner(){
-  termPrint('<span class="t-red">$</span> <span class="t-txt">./recon --target fortress</span>');
-  termPrint("[*] " + statCounts.find + " findings · " + statCounts.cve + " CVEs · " +
-            statCounts.advisory + " advisory · " + statCounts.bounty + " bounty · " +
-            statCounts.pkg + " projects · " + statCounts.cwe + " CWE classes", "t-dim");
-  termPrint(t("term.welcome"), "t-dim");
-}
-function termRun(raw){
-  const line = raw.trim();
-  termPrint('<span class="t-red">$</span> <span class="t-txt">' + esc(line) + "</span>");
-  if(!line) return;
-  history.unshift(line); histI = -1;
-  const [cmd, ...rest] = line.toLowerCase().split(/\s+/);
-
-  if(cmd === "clear"){ termOut.innerHTML = ""; return; }
-  if(cmd === "banner"){ termBanner(); return; }
-  if(cmd === "help"){
-    termPrint(t("term.help"), "t-gold");
-    t("term.helpList").forEach(([c, d]) => {
-      termPrint('<span class="t-txt">' + c.padEnd(9, " ").replace(/ /g, "&nbsp;") + '</span><span class="t-dim">' + esc(d) + "</span>");
+  // Lần lượt nhấn từng vết nứt: lửa bùng lên, nhãn sáng viền
+  function setLead(i) { if (i === lead) return; lead = i; pinEls.forEach((e, k) => e.classList.toggle("on", k === i)); Fort.spot(i); }
+  pins.addEventListener("pointerover", e => { const p = e.target.closest(".pin"); if (p && e.pointerType === "mouse" && direct.w === "hero") { held = +p.dataset.i; setLead(held); } });
+  pins.addEventListener("pointerout", () => { held = -1; leadAt = performance.now(); });
+  if (gl) Fort.onFrame = now => {
+    if (pins.classList.contains("off")) return;
+    const map = direct.w === "map"; pins.classList.toggle("one", map);
+    if (!map) {
+      if (!seatKey) { seat(); seatKey = seatOf(); }
+      if (!still && held < 0 && now - leadAt > 2800) { const A = seats.map((q, i) => q && Fort.project(i, 0).on > .5 ? [q.B[0][0], i] : null).filter(Boolean).sort((a, b) => a[0] - b[0]); if (A.length === seats.filter(Boolean).length && A.length) { leadAt = now; setLead(A[(A.findIndex(a => a[1] === lead) + 1) % A.length][1]); } }
+    }
+    pinEls.forEach((e, i) => {
+      const p = Fort.project(i, map ? .34 : e.classList.contains("bk") ? .22 : .16), show = p && p.on > .1 && (map ? i === act : !!seats[i]);
+      e.classList.toggle("in", !!show);
+      if (p) e.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`;
     });
-    return;
+  };
+
+  /* ── Các mảnh giao diện dùng chung ─────────────────────────────────────── */
+  const sevTag = f => `<span class="sv sev-${f.sev}">${t("sev." + f.sev)}</span>`;
+  const STATS = [["findings", F.length], ["cves", F.filter(f => f.kind === "cve").length], ["projects", uniq(F.map(f => f.repo || f.pkg))], ["cwes", uniq(F.flatMap(f => Object.keys(f.cwe)))], ["bounty", F.filter(f => f.reward).length], ["ctf", C.length]].filter(s => s[1]);
+  let pageTitle = "";
+
+  /* ── Trang chủ ─────────────────────────────────────────────────────────── */
+  const home = () => `
+<section class="hero" data-pose="hero">
+  <h1 class="sr">Võ Phú Vinh (Fortress) - Security Researcher</h1>
+  <div class="hero-foot">
+    <div>
+      <p class="who"><span class="at"><b>fortress</b>@hcmute:</span>~$ <span id="typed"></span><span class="caret"></span></p>
+      <p class="desc">${t("hero.desc")}</p>
+      <div class="cta"><a class="btn btn-p" href="#cve">${t("hero.btn1")}${ARROW}</a><a class="btn btn-s" href="#/contact">${t("hero.btn2")}</a></div>
+    </div>
+    <div class="hero-r"><p>${t("hero.hint")}</p><div class="soc"><a href="${GH}" target="_blank" rel="noopener">GitHub</a><a href="${FB}" target="_blank" rel="noopener">Facebook</a></div></div>
+  </div>
+</section>
+<section class="map" id="cve" data-pose="map">
+  <div class="map-h"><h2 class="h-lg">${t("map.h2")}</h2><p class="lead">${t("map.sub")}${F.length > TOP.length ? " " + t("map.newest") : ""}</p></div>
+  <div class="map-v"></div>
+  <div class="map-t">
+    <div class="seg" role="group" aria-label="${t("map.state")}"><button type="button" data-patch="0" aria-pressed="${!Fort.isPatched()}">${t("map.before")}</button><button type="button" class="ok" data-patch="1" aria-pressed="${Fort.isPatched()}">${t("map.after")}</button></div>
+  </div>
+  <div class="map-l"><ul aria-label="${t("map.list")}">${TOP.map((f, i) => `
+    <li class="row sev-${f.sev}${i === act ? " on" : ""}" data-i="${i}"><a href="#/${f.id}">
+      <span class="sc"><b>${f.score.toFixed(1)}</b></span>
+      <span class="bd"><span class="ti">${t(f.title)}</span><span class="id"><span class="sv">${t("sev." + f.sev)}</span><span>${esc(label(f))}</span>${f.kind !== "cve" ? `<span class="kd">${t("kind." + f.kind)}${f.reward ? " · " + f.reward : ""}</span>` : ""}</span>
+        <span class="tz"><span><span>${t(f.teaser)}<br><span class="go">${t("map.read")}${ARROW}</span></span></span></span></span>
+      <time datetime="${f.date}">${day(f.date)}</time></a></li>`).join("")}${F.length > TOP.length ? `<li class="more"><a href="#/writeup">${t("map.all")} ${F.length}${ARROW}</a></li>` : ""}</ul></div>
+  <dl class="stats">${STATS.map(([k, n]) => `<div><dt>${t("stat." + k)}</dt><dd data-n="${n}">${n}</dd></div>`).join("")}</dl>
+</section>
+${C.length ? flagsHTML() : ""}
+<section class="about" data-pose="about">
+  <div class="txt rv"><h2 class="h-lg">${t("about.h2")}</h2><p>${t("about.p1")}</p><p>${t("about.p2")}</p>
+    <dl class="facts"><div><dt>${t("fact.edu")}</dt><dd>${t("fact.edu.v")}</dd></div><div><dt>${t("fact.gpa")}</dt><dd>${t("fact.gpa.v")}</dd></div><div><dt>${t("fact.focus")}</dt><dd>${t("fact.focus.v")}</dd></div><div><dt>${t("fact.email")}</dt><dd><a href="mailto:${MAIL}">${MAIL}</a></dd></div></dl></div>
+</section>
+<section class="end" data-pose="cta"><h2 class="h-lg rv">${t("cta.h2")}</h2><p class="lead rv" style="--d:1">${t("cta.p")}</p><a class="btn btn-p rv" style="--d:2" href="#/writeup">${t("cta.btn")}${ARROW}</a></section>`;
+
+  function setActive(i, scroll) {
+    if (i === act && !scroll) return;
+    act = i; $$(".map .row").forEach(r => r.classList.toggle("on", +r.dataset.i === i));
+    if (direct.w === "map") Fort.focus(i);
+    direct();
+    if (scroll && phone()) { const ul = $(".map-l ul"), r = $(`.map .row[data-i="${i}"]`); if (ul && r) ul.scrollTo({ left: r.offsetLeft - (ul.clientWidth - r.offsetWidth) / 2, behavior: scroll === 1 ? "instant" : "smooth" }); }
   }
-  if(cmd === "whoami"){
-    t("term.whoami").forEach(([k, v]) => termPrint(termPair(k, v, 9)));
-    return;
+  function wireHome() {
+    typeRoles(); countUp(); if (C.length) wireFlags();
+    $$(".map .row").forEach(r => { const go = () => { if (!phone()) setActive(+r.dataset.i); }; r.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") go(); }); r.addEventListener("focusin", go); });
+    const ul = $(".map-l ul"); let tk = 0;
+    ul.addEventListener("scroll", () => { if (tk || !phone()) return; tk = requestAnimationFrame(() => { tk = 0; const c = ul.scrollLeft + ul.clientWidth / 2; let b = null, bd = 1e9; $$(".row", ul).forEach(r => { const d = Math.abs(r.offsetLeft + r.offsetWidth / 2 - c); if (d < bd) { bd = d; b = r; } }); if (b) setActive(+b.dataset.i); }); }, { passive: true });
+    if (phone()) setActive(act, 1);
+    $$("[data-patch]").forEach(b => b.addEventListener("click", () => setPatch(b.dataset.patch === "1")));
   }
-  if(cmd === "findings" || cmd === "cve" || cmd === "ls"){
-    termPrint(t("term.cveHead"), "t-gold");
-    document.querySelectorAll("#cve .cve").forEach(c => {
-      const id = c.querySelector(".cve-id").textContent.trim();
-      const pkg = c.querySelector(".pkg").textContent.trim();
-      const sev = c.querySelector(".sev-label").textContent.trim();
-      const val = c.querySelector(".ring .val").textContent.trim();
-      // ID của CVE và của bug bounty đã tự nói lên loại, chỉ advisory mới cần nhãn.
-      let tag = "";
-      if(c.dataset.kind === "advisory") tag = ' <span class="t-dim">[no cve]</span>';
-      termPrint('<span class="t-green">[+]</span> <span class="t-txt">' + esc(id) + '</span>' + tag + ' <span class="t-gold">' +
-                esc(val) + " " + esc(sev) + '</span> <span class="t-dim">' + esc(pkg) + "</span>");
+  function setPatch(on) { Fort.patch(on); $$("[data-patch]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.patch === "1") === on))); }
+
+  let typeT = 0;
+  function typeRoles() {
+    clearTimeout(typeT); const el = $("#typed"), R = t("roles"); if (!el) return; if (still) { el.textContent = R[0]; return; }
+    let r = 0, n = 0, back = false;
+    (function step() {
+      if (!el.isConnected) return; const w = R[r]; n += back ? -1 : 1; el.textContent = w.slice(0, n);
+      let d = back ? 26 : 52; if (!back && n === w.length) { back = true; d = 1900; } else if (back && n === 0) { back = false; r = (r + 1) % R.length; d = 320; }
+      typeT = setTimeout(step, d);
+    })();
+  }
+  function countUp() {
+    const box = $(".stats"); if (still || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect(); const t0 = performance.now(); (function f(now) { const k = clamp((now - t0) / 900, 0, 1); $$("dd", box).forEach(d => { d.textContent = Math.round(d.dataset.n * (1 - Math.pow(1 - k, 3))); }); if (k < 1) requestAnimationFrame(f); })(t0); }, { threshold: .3 });
+    io.observe(box); offs.push(() => io.disconnect());
+  }
+
+  /* ── Cờ trên thành: mỗi cuộc thi một băng cờ ───────────────────────────── */
+  const BN = 6, ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const SIDE = { attack: ico('<path d="M4 20l5-5M6.500 12.500l5 5M9.500 14.500L20 4M14 4h6v6"/>'), defense: ico('<path d="M12 3l8 2.800V12c0 4.600-3.400 7.600-8 9-4.600-1.400-8-4.400-8-9V5.800z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>') };
+  const FLAG = ico('<path d="M6 21V4M6 5h12l-3 3.700 3 3.800H6"/>');
+  const meta = r => [r.format && t("fmt." + r.format), r.where && t(r.where), r.date && day(r.date)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+  // Quy mô cuộc thi: mỗi chấm một đội. Các chấm vàng ở đầu là những đội vào vòng cuối, xếp theo thứ hạng, chấm trắng là đội mình
+  function crowd(c) {
+    const [all, top, us] = c.crowd, n = Math.ceil(Math.sqrt(all * (phone() ? 4.6 : 7.6))), at = k => [k % n * 10 + 5, Math.floor(k / n) * 10 + 5], run = (a, b) => { let d = ""; for (let k = a; k < b; k++) d += `M${at(k).join(" ")}h.01`; return d; }, [x, y] = at(us - 1);
+    const A = c.rounds[0], Z = c.rounds[c.rounds.length - 1], say = (k, r) => esc(t(k).replace("{}", t(r.name).toLowerCase()));
+    return `<div class="fg-q"><div class="fg-qw" style="max-width:${n * 16}px"><svg viewBox="0 0 ${n * 10} ${Math.ceil(all / n) * 10}" aria-hidden="true"><path d="${run(top, all)}"/><path class="q1" d="${run(0, top)}"/><circle class="q2" cx="${x}" cy="${y}" r="5"/></svg></div>
+          <ul><li><b>${all}</b><span>${say("ctf.q.all", A)}</span></li><li class="q1"><b>${top}</b><span>${say("ctf.q.top", Z)}${c.group ? ` ${esc(t(c.group))}` : ""}</span></li><li class="q2"><b>Top ${us}</b><span>${esc(c.team)}</span></li></ul><p>${t("ctf.q.dot")}</p></div>`;
+  }
+  const banner = (c, i) => `
+    <article class="fg tier-${c.prize}${c.major ? " is-major" : ""}${c.major && !i ? " is-lead" : ""}" id="${c.id}" style="--i:${i % 3}"><i class="fg-rod"></i><div class="fg-win"><div class="fg-cloth"><div class="fg-in">
+      ${(c.photos || []).length ? `<div class="fg-ph"><a class="fg-shot" href="ctf/${c.photos[0][0]}" target="_blank" rel="noopener" data-shot="0" aria-haspopup="dialog"><img src="ctf/${c.photos[0][0]}" alt="${esc(t(c.photos[0][1]))}" loading="lazy" decoding="async"${c.photos[0][2] ? ` style="object-position:${c.photos[0][2]}"` : ""}></a>${c.photos.length > 1 ? `<span class="fg-more">${c.photos.slice(1, 4).map((p, k) => `<a href="ctf/${p[0]}" target="_blank" rel="noopener" data-shot="${k + 1}" aria-haspopup="dialog"><img src="ctf/${p[0]}" alt="${esc(t(p[1]))}" loading="lazy" decoding="async"></a>`).join("")}</span>` : ""}</div>` : ""}
+      <div class="fg-b"><h3><span class="fg-pz">${c.major ? esc(t(c.name)) : t("prize." + c.prize)}</span>${c.major ? `<span class="fg-n">${t("prize." + c.prize)}</span>` : ""}${(c.extra || []).map(x => `<span class="fg-ex">${ico('<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/>')}${esc(t(x))}</span>`).join("")}${c.major ? "" : `<span class="fg-n">${esc(t(c.name))}</span>`}</h3>
+        ${c.full ? `<p class="fg-f">${esc(t(c.full))}</p>` : ""}
+        <p class="fg-t"><span>${t("ctf.team")}</span><b>${esc(c.team)}</b>${c.group ? `<em>${esc(t(c.group))}</em>` : ""}</p>
+        ${c.crowd ? crowd(c) : ""}
+        <ol class="fg-r">${c.rounds.map(r => `<li class="is-${r.side}"><p class="fg-rh"><span>${esc(t(r.name))}</span>${r.result ? `<b>${esc(t(r.result))}</b>` : ""}</p><p class="fg-ro">${SIDE[r.side] || ""}${esc(t(r.role))}</p><p class="fg-m">${meta(r)}</p></li>`).join("")}</ol>
+        ${c.note ? `<p class="fg-note">${esc(t(c.note))}</p>` : ""}
+        ${(c.links || []).length ? `<p class="fg-src"><span>${t("ctf.src")}</span><span>${c.links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t(n))}</a>`).join("")}</span></p>` : ""}
+      </div></div></div><i class="fg-roll"></i></div></article>`;
+  // Nhiều giải thì trang chủ hiện trước vài băng cờ, bấm nút hoặc mở thẳng địa chỉ của giải thì hiện hết
+  let fgAll = false, fgSee = null;
+  function allFlags() {
+    const p = $(".fgs-all"), box = $(".fgs"); fgAll = true; if (!p) return;
+    box.insertAdjacentHTML("beforeend", C.slice(BN).map((c, i) => banner(c, i + BN)).join("")); p.remove(); $$(".fg:not(.in)", box).forEach(fgSee);
+  }
+  const flagsHTML = () => `
+<section class="flags" id="ctf" data-pose="flags">
+  <div class="flags-h"><h2 class="h-lg">${t("ctf.h2")}</h2><p class="lead">${t("ctf.sub")}</p></div>
+  <div class="fgs${C.length > 2 && C[0].major ? " fgs-pod" : ""}" data-pose="fold">${(fgAll ? C : C.slice(0, BN)).map(banner).join("")}</div>
+  ${!fgAll && C.length > BN ? `<p class="fgs-all"><button type="button" class="btn btn-s">${t("ctf.all")} (${C.length - BN})</button></p>` : ""}
+  ${formats()}
+</section>`;
+
+  // Hai thể thức thi, vẽ thành hình. Chỉ hiện thể thức nào có trong danh sách cuộc thi.
+  const CATS = [["web", "Web"], ["pwn", "Pwnable"], ["reverse", "Reverse"], ["crypto", "Crypto"], ["forensic", "Forensic"], ["ai", "AI/IoT"]];
+  function formats() {
+    const of = k => C.flatMap(c => c.rounds.filter(r => r.format === k).map(r => ({ c, r })));
+    const fig = (k, art) => { const A = of(k); return A.length ? `<figure class="fmt fmt-${k} rv">${art(A)}<figcaption><h3>${t("fmt." + k)}</h3><p>${t(`fmt.${k}.p`)}</p><ul aria-label="${t("fmt.mine")}">${A.map(({ c, r }) => `<li class="is-${r.side}">${SIDE[r.side] || ""}<span><b>${esc(t(r.role))}</b><small>${esc(t(c.name))}, ${esc(t(r.name)).toLowerCase()}</small></span></li>`).join("")}</ul></figcaption></figure>` : ""; };
+    const body = fig("jeopardy", board) + fig("ad", duel);
+    return body ? `<div class="fmts"><div class="fmts-g">${body}</div><p class="fmts-n">${t("fmt.note")}</p></div>` : "";
+  }
+  function board(A) {
+    const mine = new Set(A.map(x => x.r.cat)), order = [7, 2, 14, 10, 19, 5, 22, 0, 12, 17, 4, 9];
+    return `<div class="jb" aria-hidden="true">${CATS.map(([k, n], i) => `<div class="jc${mine.has(k) ? " on" : ""}"><b>${n}</b>${[100, 200, 300, 400].map((p, j) => { const o = mine.has(k) ? j * 3 + 1 : order.indexOf(i * 4 + j); return `<i${o >= 0 ? ` data-k="${o}"${still ? ' class="lit"' : ""}` : ""}><span>${p}</span>${o >= 0 ? FLAG : ""}</i>`; }).join("")}</div>`).join("")}</div>`;
+  }
+  function duel() {
+    const P = Fort.planPaths(Math.max(5, TOP.length), 88), Q = Fort.planPaths(5, 46), U = [142, 196], foes = [[400, 62], [462, 196], [400, 330]], T = 7.2;
+    const fort = ([x, y], p, k) => `<g class="${k}" transform="translate(${x} ${y})"><path class="gl" d="${p.glacis}"/><path class="wl" d="${p.wall}"/><path class="in" d="${p.inner}"/></g>`;
+    const at = (a, b, r) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + (b[0] - a[0]) / d * r, a[1] + (b[1] - a[1]) / d * r].map(n => +n.toFixed(1)); };
+    const seq = (path, a, b, shape) => { const x = (a / T).toFixed(3), y = (b / T).toFixed(3); return still ? "" : `<g opacity="0">${shape}<animateMotion path="${path}" dur="${T}s" repeatCount="indefinite" rotate="${shape === PEN ? 0 : "auto"}" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;${x};${y};1"/><animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;${x};${y}"/></g>`; };
+    const pop = ([x, y], b, k) => { const a = (b / T).toFixed(3), e = (Math.min(b + .7, T - .01) / T).toFixed(3); return still ? "" : `<circle class="${k}" cx="${x}" cy="${y}" r="0" opacity="0"><animate attributeName="r" dur="${T}s" repeatCount="indefinite" values="3;3;24;24" keyTimes="0;${a};${e};1"/><animate attributeName="opacity" dur="${T}s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;${a};${(+a + .004).toFixed(3)};${e};1"/></circle>`; };
+    const DART = '<path class="dart" d="M-13 -5.500L8 0L-13 5.500L-8.500 0Z"/>', PEN = '<path class="pen" d="M-7 11V-12M-7 -11H11L6.500 -5L11 1H-7"/>', arc = a => [U[0] + 124 * Math.cos(a), U[1] + 124 * Math.sin(a)].map(n => n.toFixed(1)).join(" ");
+    const fix = (x, y, r, shape) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})">${shape}</g>`, deg = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    let g = foes.map(f => { const [a, b] = [at(f, U, 54), at(U, f, 128)]; return `<path class="ln" d="M${a}L${b}"/>`; }).join("");
+    const shots = foes.map((f, i) => { const a = at(f, U, 54), b = at(U, f, 128), s = .2 + i * .95; if (still) return fix(lerp(a[0], b[0], .62), lerp(a[1], b[1], .62), deg(a, b), DART) + `<circle class="stop" cx="${b[0]}" cy="${b[1]}" r="13"/>`; return seq(`M${a}L${b}`, s, s + .95, DART) + pop(b, s + .95, "stop"); }).join("");
+    const mine = [[0, 3.3], [2, 4.3]].map(([i, s]) => { const f = foes[i], n = i ? 1 : -1, a = at([U[0], U[1] + n * 34], [f[0] - 40, f[1]], 84), b = at(f, a, 50), mid = [(a[0] + b[0]) / 2 - 26, (a[1] + b[1]) / 2 + n * 34], p = `M${a}Q${mid} ${b}`, r = `M${b}Q${mid} ${a}`; g += `<path class="ln out" d="${p}"/>`; if (still) return fix(a[0] / 4 + mid[0] / 2 + b[0] / 4, a[1] / 4 + mid[1] / 2 + b[1] / 4, i ? 0 : deg(a, b), i ? PEN : DART); return seq(p, s, s + .85, DART) + pop(b, s + .85, "hit") + seq(r, s + .95, s + 2.1, PEN); }).join("");
+    return `<svg class="duel" viewBox="0 0 520 392" aria-hidden="true">${g}${fort(U, P, "us")}${foes.map(f => fort(f, Q, "foe")).join("")}<path class="waf" d="M${arc(-.86)}A124 124 0 0 1 ${arc(.86)}"/>${shots}${mine}
+      <text x="${U[0]}" y="${U[1] + 5}" class="us-t">${t("fmt.us")}</text><text x="${U[0] + 64}" y="${U[1] + 126}" class="waf-t">WAF</text><text x="512" y="${foes[1][1] + 74}" class="foe-t">${t("fmt.them")}</text></svg>`;
+  }
+  // Bảng Jeopardy: cứ nửa giây một ô được giải, đầy bảng thì dừng một lúc rồi chơi lại
+  function play(box) {
+    const A = $$("[data-k]", box).sort((a, b) => a.dataset.k - b.dataset.k); let n = 0, id = 0;
+    const step = () => { if (n < A.length) A[n].classList.add("lit"); else if (n > A.length + 6) { A.forEach(e => e.classList.remove("lit")); n = -3; } n++; };
+    return on => { clearInterval(id); if (on) { step(); id = setInterval(step, 520); } };
+  }
+  function wireFlags() {
+    const more = $(".fgs-all button"); if (more) more.addEventListener("click", () => { allFlags(); const e = $$(".fg")[BN]; e.tabIndex = -1; e.focus({ preventScroll: true }); });
+    const io = still || !window.IntersectionObserver ? null : new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+    fgSee = e => io ? io.observe(e) : e.classList.add("in"); $$(".fg", main).forEach(fgSee);
+    if (!window.IntersectionObserver) return;
+    const jb = $(".jb", main), duel = $(".duel", main), roll = jb && !still ? play(jb) : () => { };
+    const run = new IntersectionObserver(es => es.forEach(({ target: e, isIntersecting: on }) => { if (e === jb) roll(on); else on ? e.unpauseAnimations() : e.pauseAnimations(); }));
+    [jb, duel].forEach(e => e && run.observe(e)); offs.push(() => { if (io) io.disconnect(); run.disconnect(); roll(false); });
+  }
+
+  /* ── Trình xem ảnh ─────────────────────────────────────────────────────── */
+  let vw = null, set = [], cur = 0;
+  function show(i) { cur = (i + set.length) % set.length; const [f, cap] = set[cur], m = $("img", vw); m.src = "ctf/" + f; m.alt = t(cap); $("figcaption", vw).innerHTML = `<span>${esc(t(cap))}</span>${set.length > 1 ? `<small>${cur + 1}/${set.length}</small>` : ""}`; }
+  function openShot(a) {
+    if (!window.HTMLDialogElement) return false;
+    if (!vw) {
+      vw = document.createElement("dialog"); vw.className = "vw"; document.body.append(vw);
+      vw.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.go) show(cur + +b.dataset.go); else if (!e.target.closest("img, figcaption")) vw.close(); });
+      vw.addEventListener("keydown", e => { if (set.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); show(cur + (e.key === "ArrowLeft" ? -1 : 1)); } });
+      vw.addEventListener("wheel", e => { if (!e.ctrlKey) e.preventDefault(); }, { passive: false }); vw.addEventListener("touchmove", e => { if (e.touches.length === 1 && (!window.visualViewport || visualViewport.scale < 1.05)) e.preventDefault(); }, { passive: false });
+      let x0 = 0; vw.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true }); vw.addEventListener("touchend", e => { const d = e.changedTouches[0].clientX - x0; if (set.length > 1 && Math.abs(d) > 46) { vw.dataset.sw = "1"; setTimeout(() => { delete vw.dataset.sw; }, 80); show(cur + (d < 0 ? 1 : -1)); } }, { passive: true });
+      vw.addEventListener("click", e => { if (vw.dataset.sw) e.stopImmediatePropagation(); }, true);
+    }
+    set = C.find(c => c.id === a.closest(".fg").id).photos; vw.setAttribute("aria-label", t("ctf.gallery")); vw.classList.toggle("solo", set.length < 2);
+    vw.innerHTML = `<figure><img alt=""><figcaption aria-live="polite"></figcaption></figure><button type="button" class="vw-x" aria-label="${t("ctf.close")}">×</button><button type="button" class="vw-p" data-go="-1" aria-label="${t("ctf.prev")}">${ARROW}</button><button type="button" class="vw-n" data-go="1" aria-label="${t("ctf.next")}">${ARROW}</button>`;
+    const th = $("img", a), go = () => { show(+a.dataset.shot); vw.showModal(); };
+    // Ảnh nhỏ phóng thẳng thành ảnh lớn nếu trình duyệt hỗ trợ
+    if (still || !document.startViewTransition) { go(); return true; }
+    root.classList.add("vt-shot"); th.style.viewTransitionName = "shot";
+    const v = document.startViewTransition(async () => { th.style.viewTransitionName = ""; go(); const m = $("img", vw); m.style.viewTransitionName = "shot"; try { await Promise.race([m.decode(), new Promise(r => setTimeout(r, 400))]); } catch (e) { } });
+    v.finished.finally(() => { root.classList.remove("vt-shot"); const m = $("img", vw); if (m) m.style.viewTransitionName = ""; }); return true;
+  }
+
+  /* ── Danh sách writeup ─────────────────────────────────────────────────── */
+  // Bộ lọc nào không có finding nào thì không hiện nút. Ít finding thì không cần ô tìm kiếm.
+  const PICK = { all: () => true, critical: f => f.sev === "critical", high: f => f.sev === "high", moderate: f => f.sev === "moderate", low: f => f.sev === "low", bounty: f => f.kind === "bounty" };
+  const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+  const HAY = new Map(F.map(f => [f, fold([f.id, f.name, f.pkg, f.repo, f.date, f.sev, f.title, f.sub, Object.entries(f.cwe).map(([n, s]) => `cwe-${n} ${s}`)].flat(3).join(" ").replace(/<[^>]*>/g, ""))]));
+  const BIG = 6, MORE = 30, view = { f: "all", q: "", by: "date", n: MORE };
+  const index = () => `
+<section class="page" data-pose="index"><h1 class="h-xl">${t("wu.h1")}</h1><p class="lead">${t("wu.sub")}</p>
+  <div class="shade">
+  <section class="wall"><h2>${t("wall.h2")}</h2><p class="lead">${t("wall.sub")}</p><div class="wall-g" id="wall"></div></section>
+  <section class="wl" data-pose="far">
+    <div class="tb"><div class="chips" role="group" aria-label="${t("filter.aria")}">${Object.keys(PICK).filter(k => F.some(PICK[k])).map(k => `<button type="button" data-f="${k}" class="sev-${k}">${k === "all" || k === "bounty" ? "" : "<i></i>"}${t(STR["sev." + k] ? "sev." + k : "filter." + k)} <small>${F.filter(PICK[k]).length}</small></button>`).join("")}</div>
+      ${F.length > 8 ? `<div class="tb-r"><input type="search" id="find" placeholder="${t("list.find")}" aria-label="${t("list.find")}" value="${esc(view.q)}" autocomplete="off" spellcheck="false"><div class="seg" role="group" aria-label="${t("list.sort")}"><button type="button" data-by="date">${t("list.date")}</button><button type="button" data-by="score">${t("list.score")}</button></div></div>` : ""}</div>
+    <div id="list" aria-live="polite"></div>
+  </section></div></section>`;
+
+  // Bức tường: mỗi finding một viên gạch, xếp theo thời gian. Tự gom theo tháng, quý, năm sao cho vừa bề ngang.
+  let wallCols = 0;
+  const colsFit = () => innerWidth < 640 ? 6 : innerWidth < 1080 ? 9 : 14;
+  function wall() {
+    const box = $("#wall"); if (!box) return; wallCols = colsFit();
+    const at = f => +f.date.slice(0, 4) * 12 + +f.date.slice(5, 7) - 1, lo = at(F[F.length - 1]), hi = at(F[0]);
+    const step = [1, 3, 12, 24, 60].find(s => Math.floor(hi / s) - Math.floor(lo / s) < wallCols) || 120, k0 = Math.floor(lo / step), cols = Array.from({ length: Math.floor(hi / step) - k0 + 1 }, () => []);
+    F.forEach(f => cols[Math.floor(at(f) / step) - k0].push(f));
+    const tag = i => { const m = (k0 + i) * step, y = Math.floor(m / 12), q = m % 12; return step === 1 ? (L ? new Date(Date.UTC(y, q, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : `${q + 1}/${y}`) : step === 3 ? `${L ? "Q" : "Quý "}${q / 3 + 1}/${y}` : step === 12 ? y : `${y}-${y + step / 12 - 1}`; };
+    const h = clamp(Math.floor(260 / Math.max(...cols.map(c => c.length))), 10, 46); let n = 0;
+    box.style.setProperty("--h", h + "px"); box.style.setProperty("--s", Math.min(70, 1100 / F.length).toFixed(1) + "ms"); box.classList.toggle("tiny", h < 20);
+    box.innerHTML = cols.map((c, i) => `<div class="wall-c"><div>${c.slice().reverse().map(f => `<a class="brk sev-${f.sev}" href="#/${f.id}" data-i="${F.indexOf(f)}" style="--n:${n++}" aria-label="${esc(label(f))}, ${esc(f.pkg)}, ${f.score.toFixed(1)} ${t("sev." + f.sev)}, ${day(f.date)}"><b>${f.score.toFixed(1)}</b><span>${esc(f.pkg.split("/").pop())}</span></a>`).join("")}</div><small>${tag(i)}</small></div>`).join("") + '<p class="tip" hidden></p>';
+    const tip = $(".tip", box), over = e => {
+      const b = e.target.closest(".brk"); if (!b) { tip.hidden = true; return; } const f = F[+b.dataset.i], r = b.getBoundingClientRect(), o = box.getBoundingClientRect();
+      tip.innerHTML = `<b>${esc(label(f))}</b><span>${esc(f.pkg)}</span><span class="sev-${f.sev}"><span class="sv">${f.score.toFixed(1)} ${t("sev." + f.sev)}</span> · ${cvss(f)} · ${day(f.date)}</span>`; tip.hidden = false;
+      tip.style.left = clamp(r.left - o.left + r.width / 2, tip.offsetWidth / 2, o.width - tip.offsetWidth / 2) + "px"; tip.style.top = r.top - o.top - 8 + "px";
+    };
+    box.onpointerover = e => { if (e.pointerType !== "touch") over(e); }; box.onfocusin = over; box.onpointerleave = box.onfocusout = () => { tip.hidden = true; };
+    // Nhiều finding thì gạch mỏng, ngón tay dễ chạm nhầm: chạm lần đầu xem tên, chạm lần nữa mới mở
+    let touch = false, held = ""; box.onpointerdown = e => { touch = e.pointerType === "touch"; };
+    box.onclick = e => { const b = e.target.closest(".brk"); if (b && touch && h < 30 && held !== b.dataset.i) { e.preventDefault(); e.stopPropagation(); held = b.dataset.i; over(e); } };
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { box.classList.add("in"); io.disconnect(); } }, { threshold: .2 }); io.observe(box); offs.push(() => io.disconnect());
+  }
+
+  const bars = f => `<span class="ch-b" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i style="--f:${clamp(f.score - i, 0, 1).toFixed(2)}"></i>`).join("")}</span>`;
+  const big = f => `<article class="card sev-${f.sev} rv"><a href="#/${f.id}"><div class="cv">${window.SCENES.cover(f, L)}</div><div><p class="mt"><span class="sc"><b>${f.score.toFixed(1)}</b></span>${sevTag(f)}<span>${esc(f.name)}</span>${f.kind !== "cve" ? kindTag(f) : ""}<time datetime="${f.date}">${day(f.date)}</time></p><h2>${t(f.title)}</h2><p class="tz">${t(f.teaser)}</p><span class="go">${t("map.read")}${ARROW}</span></div></a></article>`;
+  const small = f => `<a class="lr sev-${f.sev}" href="#/${f.id}"><span class="sc"><b>${f.score.toFixed(1)}</b></span><span class="lr-t"><b>${t(f.title)}</b><small><i>${esc(label(f))} ·</i> <i>${esc(f.pkg)}</i></small></span>${bars(f)}<time datetime="${f.date}">${day(f.date)}</time></a>`;
+  // Sáu bài đầu hiện thẻ lớn có hình, phần còn lại là dòng gọn, chia theo năm
+  function list() {
+    const box = $("#list"); if (!box) return; const words = fold(view.q).split(/\s+/).filter(Boolean), A = F.filter(f => PICK[view.f](f) && words.every(w => HAY.get(f).includes(w)));
+    if (view.by === "score") A.sort((a, b) => b.score - a.score || b.date.localeCompare(a.date));
+    let year = ""; const rest = A.slice(BIG, view.n).map(f => { const y = f.date.slice(0, 4), h = view.by === "date" && y !== year ? `<h3 class="yr">${y}</h3>` : ""; year = y; return h + small(f); }).join("");
+    box.innerHTML = A.length ? A.slice(0, BIG).map(big).join("") + (rest ? `<div class="lrs">${rest}</div>` : "") + (A.length > view.n ? `<button type="button" class="btn btn-s" id="more">${t("list.more")} (${A.length - view.n})</button>` : "") : `<p class="none-f">${t("list.none")}</p>`;
+    $$(".wl [data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === view.f))); $$(".wl [data-by]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.by === view.by)));
+    const on = new Set(A); $$(".brk").forEach(b => b.classList.toggle("off", !on.has(F[+b.dataset.i])));
+    Fort.dim(A.length === F.length ? null : i => on.has(TOP[i])); codes(box); reveal(box);
+  }
+  function wireIndex() {
+    wall(); list(); const q = $("#find"); if (q) q.addEventListener("input", () => { view.q = q.value; view.n = MORE; list(); });
+    $(".wl").addEventListener("click", e => {
+      const f = e.target.closest("[data-f]"), by = e.target.closest("[data-by]"); if (e.target.closest("#more")) view.n += MORE; else if (f) { view.f = f.dataset.f; view.n = MORE; } else if (by) view.by = by.dataset.by; else return; list();
     });
-    termPrint(t("term.cveTail"), "t-dim");
-    return;
   }
-  if(cmd === "writeup"){
-    termPrint(t("term.goWriteup"), "t-dim");
-    setTimeout(() => { location.hash = "#/writeup"; }, 500);
-    return;
-  }
-  if(cmd === "contact"){
-    termPrint(t("term.contact"), "t-gold");
-    termPrint(termPair("email", "vophuvinh15012007@gmail.com", 7));
-    termPrint(termPair("github", "github.com/fortress07", 7));
-    termPrint(termPair("fb", "facebook.com/f0r7r355", 7));
-    return;
-  }
-  termPrint('<span class="t-red">' + esc(cmd) + ":</span> " + t("term.notfound"), "t-dim");
-}
 
-termInput.addEventListener("input", () => { termEcho.textContent = termInput.value; });
-termInput.addEventListener("keydown", e => {
-  if(e.key === "Enter"){
-    termRun(termInput.value);
-    termInput.value = ""; termEcho.textContent = "";
-  }else if(e.key === "ArrowUp"){
-    e.preventDefault();
-    if(histI + 1 < history.length){ histI++; termInput.value = history[histI]; termEcho.textContent = termInput.value; }
-  }else if(e.key === "ArrowDown"){
-    e.preventDefault();
-    histI = Math.max(histI - 1, -1);
-    termInput.value = histI < 0 ? "" : history[histI];
-    termEcho.textContent = termInput.value;
-  }else if(e.key === "Tab"){
-    e.preventDefault();
-    const hit = CMDS.find(c => c.startsWith(termInput.value.toLowerCase()) && termInput.value);
-    if(hit){ termInput.value = hit; termEcho.textContent = hit; }
+  /* ── Hành trình: gom theo tháng, nhiều năm thì mỗi năm một ngăn gấp lại ── */
+  const STAR = `<svg class="st" viewBox="-17 -17 34 34" aria-hidden="true" style="color:var(--red)">${star(16, 1.6)}</svg>`;
+  function journey() {
+    const ALL = F.concat(C.map(c => ({ ctf: c, date: c.date }))).sort((a, b) => b.date.localeCompare(a.date));
+    const years = []; for (const f of ALL) {
+      const y = f.date.slice(0, 4), m = f.date.slice(0, 7); let Y = years[years.length - 1]; if (!Y || Y.y !== y) years.push(Y = { y, n: 0, c: 0, m: [] });
+      let M = Y.m[Y.m.length - 1]; if (!M || M.m !== m) Y.m.push(M = { m, f: [] }); M.f.push(f); f.ctf ? Y.c++ : Y.n++;
+    }
+    const month = m => { const [y, k] = m.split("-"); return L ? new Date(Date.UTC(+y, k - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : `Tháng ${+k}, ${y}`; }, brief = ALL.length > 14;
+    const won = c => `<div class="tl-i tl-c tier-${c.prize}${c.major ? " is-major" : ""}"><h3><a class="h" href="#/${c.id}">${FLAG}${t("prize." + c.prize)}, ${esc(t(c.name))}</a></h3><p class="tm">${(c.extra || []).map(x => `<span class="ex">${esc(t(x))}</span>`).join("")}<span>${esc(c.team)}</span><time datetime="${c.date}">${day(c.date)}</time></p>${brief ? "" : `<p>${c.rounds.map(r => `${esc(t(r.name))}: ${[r.role, r.result].filter(Boolean).map(x => esc(t(x))).join(", ")}.`).join(" ").replace(/Top (?=\d)/g, "Top\u00a0")}</p>`}</div>`;
+    const item = f => f.ctf ? won(f.ctf) : `<div class="tl-i sev-${f.sev}"><h3><a class="h" href="#/${f.id}">${t(f.title)}</a></h3><p class="tm"><span>${esc(f.name)}</span><span>${esc(f.pkg)}</span><span class="sv">${f.score.toFixed(1)} ${t("sev." + f.sev)}</span><time datetime="${f.date}">${day(f.date)}</time></p>${brief ? "" : `<p>${t(f.teaser)}</p>`}</div>`;
+    const tl = Y => `<ol class="tl">${Y.m.map(M => `<li class="rv">${STAR}<h2>${month(M.m)}</h2>${M.f.map(item).join("")}</li>`).join("")}</ol>`;
+    const sum = Y => [Y.n && `${Y.n} finding`, Y.c && `${Y.c} CTF`].filter(Boolean).join(", ");
+    return `
+<section class="page" data-pose="journey"><h1 class="h-xl">${t("journey.h1")}</h1><p class="lead">${t("journey.sub")}</p>
+  <div class="shade tls">${years.length > 1 ? years.map((Y, i) => `<details class="yrs"${i ? "" : " open"}><summary>${Y.y}<small>${sum(Y)}</small></summary>${tl(Y)}</details>`).join("") : years.map(tl).join("")}
+    <ol class="tl"><li class="rv">${STAR}<h2>${t("journey.start.h")}</h2><div class="tl-i"><p class="tm">${t("journey.start.time")}</p><p>${t("journey.start.p")}</p></div></li></ol></div></section>`;
   }
-});
-termBody.addEventListener("click", () => termInput.focus());
-function buildHints(){
-  termHint.innerHTML = "";
-  const label = document.createElement("span");
-  label.style.cssText = "font-family:var(--mono);font-size:.63rem;color:var(--muted);align-self:center";
-  label.textContent = t("term.hint");
-  termHint.appendChild(label);
-  HINTS.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = c;
-    b.addEventListener("click", () => { termRun(c); termInput.focus(); });
-    termHint.appendChild(b);
+
+  /* ── Liên hệ ───────────────────────────────────────────────────────────── */
+  const contact = () => `
+<section class="page contact" data-pose="contact"><h1 class="h-xl">${t("contact.h1")}</h1><p class="lead">${t("contact.p")}</p>
+  <div class="mail"><a href="mailto:${MAIL}">${MAIL}</a><button type="button" class="btn btn-s" data-copy="${MAIL}">${t("btn.copy")}</button></div>
+  <div class="chan"><a class="btn btn-s" href="${GH}" target="_blank" rel="noopener">GitHub · fortress07</a><a class="btn btn-s" href="${FB}" target="_blank" rel="noopener">Facebook · f0r7r355</a></div></section>`;
+
+  /* ── Trang writeup ─────────────────────────────────────────────────────── */
+  function writeup(f) {
+    const i = F.indexOf(f), up = F[i - 1], dn = F[i + 1];
+    return `<article class="wu sev-${f.sev}"><header class="wu-h" data-pose="close" data-i="${i}"><a class="back" href="#/writeup">${t("link.back")}</a>
+      <h1>${t(f.title)}</h1>${f.sub ? `<p class="sub">${t(f.sub)}</p>` : ""}
+      <p class="mt"><span class="big"><b>${f.score.toFixed(1)}</b>${sevTag(f)}<small>${cvss(f)}</small></span><span>${esc(f.name)}</span>${f.kind !== "cve" ? kindTag(f) : ""}<time datetime="${f.date}">${day(f.date)}</time></p></header>
+      ${POST.body(f, { t, esc, day, L })}
+      <nav class="pn">${up ? `<a href="#/${up.id}"><small>${t("link.prev")}</small><b>${t(up.title)}</b></a>` : "<span></span>"}${dn ? `<a class="r" href="#/${dn.id}"><small>${t("link.next")}</small><b>${t(dn.title)}</b></a>` : ""}</nav></article>`;
+  }
+
+  /* ── Bộ định tuyến ─────────────────────────────────────────────────────── */
+  let offs = [], first = true, clicked = false, key = ""; const pos = {};
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // Địa chỉ cũ dạng #/wu-71538 vẫn mở đúng bài
+  const find = h => F.find(f => f.id.toLowerCase() === h.toLowerCase()) || (h.startsWith("wu-") ? F.find(f => f.id.endsWith(h.slice(3))) : null);
+  function parse() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), f = find(h);
+    if (f) return { r: "writeup", f, html: () => writeup(f), title: bare(t(f.title)) + " | Fortress", k: f.id };
+    if (h === "writeup" || /^(wu|cve)-/i.test(h)) return { r: "index", html: index, title: t("wu.h1") + " | Fortress", k: "writeup", wire: wireIndex };
+    if (h === "journey") return { r: "journey", html: journey, title: t("journey.h1") + " | Fortress", k: h };
+    if (h === "contact") return { r: "contact", html: contact, title: t("nav.contact") + " | Fortress", k: h };
+    const c = C.find(x => x.id === h.toLowerCase()); if (c && C.indexOf(c) >= BN) allFlags();
+    return { r: "home", html: home, title: "", k: "home", to: c ? c.id : h === "ctf" ? "ctf" : h === "cve" ? "cve" : null, wire: wireHome };
+  }
+  // Mã ngắn trong câu văn không bị gãy giữa chừng khi xuống dòng
+  const codes = box => $$("code", box).forEach(e => { window.SCENES.tie(e); if (e.textContent.length < 18 && !e.closest(".cl,.scn,.lab,.cmd")) e.classList.add("tight"); });
+  // Mục đang xem trên thanh điều hướng. CTF là một phần của trang chủ nên đổi theo chỗ đang cuộn tới
+  function mark() {
+    const nav = route === "index" ? "writeup" : route === "home" && (direct.w === "flags" || direct.w === "fold") ? "ctf" : route;
+    $$("[data-nav]").forEach(a => { const on = a.dataset.nav === nav; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", nav === "ctf" ? "true" : "page") : a.removeAttribute("aria-current"); });
+  }
+  function render(p, y) {
+    offs.forEach(f => f()); offs = []; route = p.r; key = p.k; pageTitle = p.title; direct.w = null;
+    main.innerHTML = p.html(); $("#name").classList.toggle("off", p.r !== "home"); if (p.r !== "home") $("#name").style.opacity = "";
+    chrome(); if (gl) { TOP.forEach((f, i) => Fort.put(i, f)); if (p.f) Fort.put(slot(F.indexOf(p.f)), p.f); Fort.dim(null); }
+    if (p.wire) p.wire(); if (p.f) POST.wire(main, p.f, { t, esc, L, still, offs });
+    codes(main); window.SCENES.tie(main, /(CVE-\d{4}-\d+|GHSA(?:-\w{4}){3})/);
+    reveal(main); scrollTo({ top: y || 0, behavior: "instant" }); if (first) direct(true); onScroll();
+  }
+  const spot = id => id && document.getElementById(id);
+  let touched = false; ["wheel", "touchstart", "pointerdown", "keydown"].forEach(k => addEventListener(k, () => { touched = true; }, { once: true, passive: true }));
+  function go() {
+    const p = parse(), wait = p.f && POST.load(p.f); if (wait) { const h = location.hash; wait.then(() => { if (location.hash === h) go(); }); return; }
+    const back = !clicked; clicked = false;
+    if (!first && p.k === key) { if (spot(p.to)) spot(p.to).scrollIntoView({ behavior: still ? "instant" : "smooth" }); else scrollTo({ top: 0, behavior: still ? "instant" : "smooth" }); return; }
+    const y = back && !first ? pos[p.k] : 0;
+    const land = () => { if (spot(p.to)) spot(p.to).scrollIntoView({ behavior: "instant" }); }, run = () => { render(p, y); land(); };
+    if (first && p.to && document.fonts) { const again = () => { if (!touched && key === p.k) land(); }; document.fonts.ready.then(again); addEventListener("load", () => document.fonts.ready.then(again)); }
+    if (!first && !still && document.startViewTransition && !document.hidden) { const v = document.startViewTransition(run); v.finished.then(onScroll, () => { }); } else run();
+    if (!first) main.focus({ preventScroll: true }); first = false; toggleCon(false);
+  }
+  addEventListener("hashchange", go);
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href^='#']");
+    if (a) { clicked = true; pos[key] = scrollY; if (a.classList.contains("skip")) { e.preventDefault(); main.focus(); } else if (a.getAttribute("href") === (location.hash || "#/")) { e.preventDefault(); go(); } return; }
+    const s = e.target.closest("[data-shot]"); if (s) { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && openShot(s)) e.preventDefault(); return; }
+    const c = e.target.closest("[data-copy]"); if (c) { copy(c.dataset.copy, c); return; }
   });
-}
+  // Chạm hoặc rê vào link là tải trước bài viết, để lúc mở không phải chờ
+  ["pointerover", "touchstart", "focusin"].forEach(k => document.addEventListener(k, e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'), f = a && find(a.getAttribute("href").slice(2)); if (f) POST.load(f); }, { passive: true }));
+  function copy(s, b) { const done = ok => { const o = b.innerHTML; b.textContent = t(ok ? "btn.copied" : "btn.copyFail"); setTimeout(() => { b.innerHTML = o; }, 1500); }; navigator.clipboard ? navigator.clipboard.writeText(s).then(() => done(true), () => done(false)) : done(false); }
+  function reveal(box) {
+    const els = $$(".rv:not(.in)", box); if (still || !("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }); els.forEach(e => io.observe(e)); offs.push(() => io.disconnect());
+  }
 
-const nav = document.getElementById("nav");
-const progress = document.getElementById("progress");
-const links = [...navLinks.querySelectorAll("a")];
-const blob1 = document.getElementById("blob1");
-const blob2 = document.getElementById("blob2");
-let ticking = false;
+  /* ── Cuộn ──────────────────────────────────────────────────────────────── */
+  let sy = 0, st = 0;
+  function onScroll() {
+    st = 0; const y = scrollY, max = document.body.scrollHeight - innerHeight;
+    direct(); $("#bar").classList.toggle("solid", y > 40); $("#toTop").classList.toggle("on", y > innerHeight * 1.4 && (!phone() || (y < sy && route === "writeup")));
+    $("#prog").style.transform = `scaleX(${route === "writeup" && max > 0 ? clamp(y / max, 0, 1) : 0})`;
+    if (Math.abs(y - sy) > 8) { $("#dock").classList.toggle("hide", y > sy && y > 160 && y < max - 40 && route === "writeup"); sy = y; } if (!clicked) pos[key] = y;
+  }
+  addEventListener("scroll", () => { if (!st) st = requestAnimationFrame(onScroll); }, { passive: true });
+  if (MQ.addEventListener) MQ.addEventListener("change", () => { if (route === "home") setActive(act, 1); });   // xoay máy
+  addEventListener("resize", () => { fit(); direct(); if (seatKey !== seatOf()) seatKey = ""; if (route === "index" && colsFit() !== wallCols) { wall(); list(); } });
+  $("#toTop").addEventListener("click", () => scrollTo({ top: 0, behavior: still ? "instant" : "smooth" }));
+  function setLang(n) {
+    L = n; try { localStorage.setItem("fortress-lang", L ? "en" : "vi"); } catch (e) { }
+    const y = scrollY, h = document.body.scrollHeight, p = parse(), run = () => { render(p, 0); scrollTo({ top: y * (document.body.scrollHeight / h), behavior: "instant" }); $$(".rv", main).forEach(e => { if (e.getBoundingClientRect().top < innerHeight) e.classList.add("in"); }); onScroll(); };
+    !still && document.startViewTransition ? document.startViewTransition(run) : run(); conQuick();
+  }
+  $("#btnLang").addEventListener("click", () => setLang(L ? 0 : 1));
 
-function onScroll(){
-  const y = scrollY;
-  const max = document.documentElement.scrollHeight - innerHeight;
-  progress.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
-  nav.classList.toggle("scrolled", y > 20);
-  toTop.classList.toggle("show", y > 480);
-  blob1.style.transform = "translate3d(0," + (y * 0.16) + "px,0)";
-  blob2.style.transform = "translate3d(0," + (y * -0.1) + "px,0)";
-  ticking = false;
-}
-addEventListener("scroll", () => {
-  if(!ticking){ requestAnimationFrame(onScroll); ticking = true; }
-}, {passive:true});
-
-toTop.addEventListener("click", () => scrollTo({top:0, behavior:"smooth"}));
-
-// Nút trong hero cuộn xuống mục bản tin thay vì đổi trang.
-document.querySelectorAll("[data-scroll]").forEach(a => {
-  a.addEventListener("click", e => {
-    e.preventDefault();
-    const target = document.getElementById(a.dataset.scroll);
-    if(target) target.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth"});
+  /* ── Console ───────────────────────────────────────────────────────────── */
+  const con = $("#console"), out = $("#conOut"), inp = $("#conIn"), hist = []; let hi = 0, back = null;
+  const BANNER = " ___ ___  ___ _____ ___ ___ ___ ___\n| __/ _ \\| _ \\_   _| _ \\ __/ __/ __|\n| _| (_) |   / | | |   / _|\\__ \\__ \\\n|_| \\___/|_|_\\ |_| |_|_\\___|___/___/";
+  const put = (h, c) => { const d = document.createElement("div"); d.className = c || "o"; d.innerHTML = h; out.append(d); out.scrollTop = out.scrollHeight; };
+  const kv = r => `<div class="kv">${r.map(([a, b]) => `<b>${esc(a)}</b><span>${b}</span>`).join("")}</div>`;
+  const CMD = {
+    help: () => put(t("term.help") + kv(t("term.cmds").map(([a, b]) => [a, esc(b)]))),
+    whoami: () => put(kv(t("term.whoami").map(([a, b]) => [a, esc(b)]).concat(C.length ? [["ctf", [...new Set(C.flatMap(c => c.rounds.map(r => esc(t(r.role)))))].join(", ")]] : []))),
+    findings: () => put(t("term.findHead") + kv(F.map((f, i) => [String(i + 1), `<a href="#/${f.id}">${esc(f.name)}</a> · ${esc(f.pkg)} · ${f.score.toFixed(1)} ${t("sev." + f.sev)}${f.kind !== "cve" ? " · " + t("kind." + f.kind) : ""}`])) + t("term.findTail")),
+    open: a => { const f = F[a - 1]; if (!f) return put(t("term.nofind"), "e"); location.hash = "#/" + f.id; },
+    ctf: () => put(t("term.ctfHead") + kv(C.map((c, i) => [String(i + 1), `<a href="#/${c.id}">${esc(t(c.name))}</a> · ${[t("prize." + c.prize), ...(c.extra || []).map(t), c.team, ...new Set(c.rounds.map(r => t(r.role)))].map(esc).join(" · ")}`]))),
+    writeup: () => { put(t("term.goWriteup")); setTimeout(() => { location.hash = "#/writeup"; }, 350); },
+    contact: () => put(t("term.contact") + kv([["email", `<a href="mailto:${MAIL}">${MAIL}</a>`], ["github", `<a href="${GH}" target="_blank" rel="noopener">fortress07</a>`], ["facebook", `<a href="${FB}" target="_blank" rel="noopener">f0r7r355</a>`]])),
+    siege: () => { put(t("term.siege")); Fort.siege(14); setTimeout(() => toggleCon(false), 900); },
+    patch: () => { const on = !Fort.isPatched(); setPatch(on); put(t(on ? "term.patched" : "term.unpatched")); },
+    lang: () => setLang(L ? 0 : 1),
+    banner: () => put(`<pre>${esc(BANNER)}</pre>`), clear: () => { out.innerHTML = ""; }, exit: () => toggleCon(false)
+  };
+  CMD.cve = CMD.ls = CMD.findings; CMD.flags = CMD.ctf;
+  function exec(s) { s = s.trim(); if (!s) return; put(`<b>$</b> ${esc(s)}`, "c"); hist.push(s); hi = hist.length; const [c, ...a] = s.toLowerCase().split(/\s+/); Object.prototype.hasOwnProperty.call(CMD, c) ? CMD[c](...a) : put(`${esc(c)}: ${t("term.notfound")}`, "e"); }
+  function conQuick() { $("#conQ").innerHTML = ["help", "whoami", "findings", "ctf", "siege", "patch", "contact"].map(c => `<button type="button">${c}</button>`).join(""); }
+  function toggleCon(on) {
+    if (on === con.classList.contains("on")) return; con.classList.toggle("on", on); $("#btnCon").setAttribute("aria-expanded", String(on));
+    if (on) { back = document.activeElement; if (!out.childElementCount) { CMD.banner(); put(t("term.welcome")); } if (matchMedia("(pointer:fine)").matches) setTimeout(() => inp.focus(), 60); } else if (con.contains(document.activeElement)) { document.activeElement.blur(); if (back) back.focus({ preventScroll: true }); }
+  }
+  $("#btnCon").addEventListener("click", () => toggleCon(!con.classList.contains("on"))); $("#conX").addEventListener("click", () => toggleCon(false));
+  $("#conForm").addEventListener("submit", e => { e.preventDefault(); exec(inp.value); inp.value = ""; });
+  $("#conQ").addEventListener("click", e => { if (e.target.tagName === "BUTTON") exec(e.target.textContent); });
+  inp.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); hi = clamp(hi + (e.key === "ArrowUp" ? -1 : 1), 0, hist.length); inp.value = hist[hi] || ""; }
+    if (e.key === "Tab" && inp.value) { const m = Object.keys(CMD).filter(c => c.startsWith(inp.value.toLowerCase())); if (m.length) { e.preventDefault(); m.length === 1 ? inp.value = m[0] : put(m.join("  ")); } }
   });
-});
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") return toggleCon(false);
+    if ((e.key === "`" || e.key === "~") && !e.ctrlKey && !e.metaKey && (e.target === inp || !/INPUT|TEXTAREA/.test(e.target.tagName))) { e.preventDefault(); toggleCon(!con.classList.contains("on")); }
+  });
+  document.addEventListener("pointerdown", e => { if (con.classList.contains("on") && !con.contains(e.target) && !e.target.closest("#btnCon")) toggleCon(false); });
 
-function route(){
-  const name = location.hash.replace(/^#\/?/, "") || "home";
-  const key = document.getElementById("page-" + name) ? name : "home";
-  // Trang chi tiết (#/wu-xxxxx) vẫn sáng mục "Writeup" trên thanh điều hướng.
-  const navKey = key.startsWith("wu-") ? "writeup" : key;
-  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + key));
-  links.forEach(l => l.classList.toggle("active", l.dataset.route === navKey));
-  // Reveal lại các phần tử của trang vừa mở (IntersectionObserver đã unobserve chúng).
-  document.querySelectorAll(".page.active .reveal, .page.active h2").forEach(el => el.classList.add("show"));
-  document.querySelectorAll(".page.active [data-count]").forEach(runCounter);
-  document.querySelectorAll(".page.active .ring").forEach(r => r.style.setProperty("--p", r.dataset.p));
-  document.querySelectorAll(".page.active").forEach(showBars);
-  scrollTo(0, 0);
-}
-addEventListener("hashchange", route);
+  /* ── Ngày cập nhật: lấy từ commit mới nhất trên GitHub ─────────────────── */
+  let upd = null; try { upd = sessionStorage.getItem("fortress-updated"); } catch (e) { }
+  function showUpdated() { const e = $("#updated"); if (upd) { e.hidden = false; e.textContent = `${t("foot.updated")}: ${day(upd)}`; } }
+  if (!upd) fetch("https://api.github.com/repos/fortress07/profile/commits/main").then(r => r.ok ? r.json() : null).then(j => { if (!j) return; upd = j.commit.committer.date.slice(0, 10); try { sessionStorage.setItem("fortress-updated", upd); } catch (e) { } showUpdated(); }).catch(() => { });
 
-applyLang();
-route();
-onScroll();
+  /* ── Khởi động ─────────────────────────────────────────────────────────── */
+  let ci = 0; $$("#name .w").forEach(w => { w.innerHTML = Array.from(w.textContent).map(c => `<span class="ch" style="--i:${ci++}">${c}</span>`).join(""); });
+  const up = () => { root.classList.add("up"); if (document.fonts && document.fonts.load) Promise.all([700, 800].map(w => document.fonts.load(w + ' 80px "Big Shoulders"', "NHẤT KHUYẾN KHÍCH"))).then(() => { hoist(true); seatKey = ""; }, () => { }); };
+  // Phông chữ tải xong thì chữ có thể xuống dòng khác đi: tính lại góc máy và xếp lại nhãn
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { direct(); seatKey = ""; });
+  (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('900 80px "Big Shoulders Stencil"', "VÕPHÚVINH"), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve()).then(up, up);
+  if (!C.length) $$('[data-nav="ctf"]').forEach(a => a.remove());
+  fit(); conQuick(); go();
+})();
